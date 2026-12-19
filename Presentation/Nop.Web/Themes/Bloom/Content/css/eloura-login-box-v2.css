@@ -1,0 +1,479 @@
+/* Interactive Eloura jewelry box sign-in. */
+html.html-login-page .bloom-header-wrap,
+html.html-login-page .eloura-footer,
+html.html-login-page .bloom-totop,
+html.html-login-page .eloura-assistant { display: none !important; }
+
+html.html-login-page,
+html.html-login-page body,
+html.html-login-page .master-wrapper-page,
+html.html-login-page .master-wrapper-content,
+html.html-login-page .master-column-wrapper { background: #f2eee8; }
+
+html.html-login-page .master-wrapper-content { padding-block: 0; }
+html.html-login-page .master-wrapper-content .page.eloura-box-login {
+  --box-gold: #b29154;
+  --box-gold-light: #24503c;
+  --box-cream: #3f3338;
+  --box-muted: #6a5d62;
+  --box-ink: #24503c;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  color: var(--box-cream);
+  font-family: var(--bloom-font-body, Arial, sans-serif);
+}
+html.html-login-page .eloura-box-login *,
+html.html-login-page .eloura-box-login *::before,
+html.html-login-page .eloura-box-login *::after { box-sizing: border-box; }
+
+html.html-login-page .eloura-box-login .eloura-login-stage {
+  --box-size: min(58rem, calc(100% - 32px), calc(100svh + 8px));
+  --closed-zoom: 1.38;
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: max(560px, 100svh);
+  padding: 32px 16px 48px;
+  overflow: clip;
+  isolation: isolate;
+  background: radial-gradient(ellipse at 50% 38%, #f6eadc, #f2eee8 70%);
+}
+html.html-login-page .eloura-box-login :is(.box-zone, .box-rim) {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--box-size);
+  aspect-ratio: 1;
+  transform: translate(-50%, -53.5%);
+}
+html.html-login-page .eloura-box-login:not(.is-opening):not(.is-open) :is(.box-zone, .box-rim) {
+  transform: translate(-50%, -64%) scale(var(--closed-zoom));
+}
+html.html-login-page .eloura-box-login.is-opening :is(.box-zone, .box-rim) {
+  transition: transform 1.25s cubic-bezier(.3, .1, .35, 1);
+}
+html.html-login-page .eloura-box-login .box-zone { z-index: 1; }
+html.html-login-page .eloura-box-login :is(.box-rest, .box-motion) {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
+}
+html.html-login-page .eloura-box-login .box-motion { visibility: hidden; }
+html.html-login-page .eloura-box-login.is-opening .box-motion { visibility: visible; }
+html.html-login-page .eloura-box-login.is-opening .box-rest { visibility: hidden; }
+html.html-login-page .eloura-box-login .box-rim {
+  z-index: 3;
+  height: auto;
+  pointer-events: none;
+  visibility: hidden;
+  clip-path: polygon(9% 71.5%, 91% 71.5%, 91% 95%, 9% 95%);
+}
+html.html-login-page .eloura-box-login.is-revealing .box-rim {
+  animation: eloura-rim-cover .42s linear both;
+}
+html.html-login-page .eloura-box-login.is-revealing .box-zone {
+  animation: eloura-box-away .65s ease .45s both;
+}
+html.html-login-page .eloura-box-login .box-hit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background: transparent;
+  overflow: visible;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+html.html-login-page .eloura-box-login .box-hit:focus-visible {
+  outline: 2px solid #a77e43;
+  outline-offset: -8px;
+}
+html.html-login-page .eloura-box-login .open-hint {
+  position: absolute;
+  bottom: 5%;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #6a5d62;
+  font-size: .875rem;
+  white-space: nowrap;
+}
+html.html-login-page .eloura-box-login .panel-wrap {
+  display: none;
+  position: relative;
+  z-index: 2;
+  width: min(100%, 42rem);
+}
+html.html-login-page .eloura-box-login:is(.is-opening, .is-open) .panel-wrap { display: block; }
+html.html-login-page .eloura-box-login.is-opening .box-hit { visibility: hidden; pointer-events: none; }
+html.html-login-page .eloura-box-login.is-open :is(.box-zone, .box-rim) { display: none; }
+
+html.html-login-page .eloura-box-login .panel {
+  width: 100%;
+  padding: clamp(1.75rem, 4vw, 3.25rem);
+  border: 1px solid #e8e0d5;
+  border-radius: 18px;
+  background: #f2eee8;
+  box-shadow: 0 24px 55px -38px rgba(45, 55, 48, .32);
+  visibility: hidden;
+  pointer-events: none;
+}
+html.html-login-page .eloura-box-login:is(.is-revealing, .is-open) .panel {
+  visibility: visible;
+}
+html.html-login-page .eloura-box-login.is-revealing .panel {
+  transform-origin: center;
+  animation: eloura-login-form-out 1.25s cubic-bezier(.22, .65, .25, 1) both;
+}
+html.html-login-page .eloura-box-login.is-open .panel { pointer-events: auto; }
+
+html.html-login-page .eloura-box-login .form-kicker {
+  margin: 0 0 1rem;
+  color: var(--box-gold);
+  font-size: .78rem;
+  font-weight: 600;
+  letter-spacing: .2em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+html.html-login-page .eloura-box-login .panel h1 {
+  margin: 0 0 1.8rem;
+  color: var(--box-cream);
+  font-family: var(--eb-serif, Georgia, serif);
+  font-size: clamp(1.8rem, 3vw, 2.65rem);
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+html.html-login-page .eloura-box-login .returning-wrapper,
+html.html-login-page .eloura-box-login .form-fields,
+html.html-login-page .eloura-box-login .inline-register-form .fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+html.html-login-page .eloura-box-login .returning-wrapper > form,
+html.html-login-page .eloura-box-login .form-fields {
+  display: grid;
+  gap: 1rem;
+}
+
+html.html-login-page .eloura-box-login .field {
+  min-width: 0;
+  margin: 0;
+}
+
+html.html-login-page .eloura-box-login .field label,
+html.html-login-page .eloura-box-login .inline-register-form .inputs > label {
+  display: block;
+  margin: 0 0 .4rem;
+  color: var(--box-muted);
+  font-size: .9rem;
+  font-weight: 500;
+}
+
+html.html-login-page .eloura-box-login .field input:not([type="checkbox"]),
+html.html-login-page .eloura-box-login .inline-register-form input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+html.html-login-page .eloura-box-login .inline-register-form select {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: .65rem .85rem;
+  border: 1px solid #d6c8b8;
+  border-radius: 12px;
+  background: #fffdfa;
+  color: var(--box-cream);
+  font: inherit;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, .16);
+}
+
+html.html-login-page .eloura-box-login .field input:focus,
+html.html-login-page .eloura-box-login .inline-register-form input:focus,
+html.html-login-page .eloura-box-login .inline-register-form select:focus {
+  border-color: var(--box-gold-light);
+  outline: 2px solid rgba(242, 216, 161, .35);
+  outline-offset: 2px;
+}
+
+html.html-login-page .eloura-box-login .pw {
+  position: relative;
+  display: flex;
+  width: 100%;
+}
+
+html.html-login-page .eloura-box-login .pw input {
+  padding-inline-end: 2.7rem !important;
+}
+
+html.html-login-page .eloura-box-login .password-eye {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: .65rem;
+  width: 1.6rem;
+  height: 1.6rem;
+  transform: translateY(-50%);
+  background: var(--box-gold-light);
+  cursor: pointer;
+  mask: var(--bloom-i-eye) center / 20px no-repeat;
+  -webkit-mask: var(--bloom-i-eye) center / 20px no-repeat;
+}
+
+html.html-login-page .eloura-box-login .password-eye-open {
+  mask-image: var(--bloom-i-eye-off);
+  -webkit-mask-image: var(--bloom-i-eye-off);
+}
+
+html.html-login-page .eloura-box-login .hint {
+  display: block;
+  margin-top: .3rem;
+  color: #9b3f4f;
+  font-size: .82rem;
+}
+
+html.html-login-page .eloura-box-login .row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  margin: .2rem 0 .4rem;
+  font-size: .9rem;
+}
+
+html.html-login-page .eloura-box-login .check {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  color: var(--box-muted);
+  cursor: pointer;
+}
+
+html.html-login-page .eloura-box-login .check input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+html.html-login-page .eloura-box-login .tick {
+  display: grid;
+  place-items: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  border: 1px solid #24503c;
+  border-radius: 4px;
+}
+
+html.html-login-page .eloura-box-login .tick svg {
+  width: 14px;
+  height: 14px;
+  opacity: 0;
+}
+
+html.html-login-page .eloura-box-login .tick svg path {
+  fill: none;
+  stroke: #fff;
+  stroke-linecap: round;
+  stroke-width: 2;
+}
+
+html.html-login-page .eloura-box-login .check:has(input:checked) .tick {
+  background: #24503c;
+}
+
+html.html-login-page .eloura-box-login .check:has(input:checked) .tick svg {
+  opacity: 1;
+}
+
+html.html-login-page .eloura-box-login .link {
+  color: var(--box-gold-light);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+html.html-login-page .eloura-box-login .form-actions {
+  display: grid;
+  gap: .7rem;
+}
+
+html.html-login-page .eloura-box-login .cta,
+html.html-login-page .eloura-box-login .register-cta,
+html.html-login-page .eloura-box-login .register-next-step-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 46px;
+  padding: .7rem 1rem;
+  border: 1px solid #24503c;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #315d44, #24503c);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+html.html-login-page .eloura-box-login .register-cta {
+  background: transparent;
+  color: var(--box-gold-light);
+}
+
+html.html-login-page .eloura-box-login .cta:hover,
+html.html-login-page .eloura-box-login .register-next-step-button:hover {
+  filter: brightness(1.08);
+}
+
+html.html-login-page .eloura-box-login .register-cta:hover {
+  background: rgba(216, 181, 117, .14);
+}
+
+html.html-login-page .eloura-box-login :is(button, a, .password-eye):focus-visible,
+html.html-login-page .eloura-box-login .check:has(input:focus-visible) .tick {
+  outline: 2px solid var(--box-gold-light);
+  outline-offset: 3px;
+}
+
+html.html-login-page .eloura-box-login .form-error:not(.validation-summary-valid),
+html.html-login-page .eloura-box-login .inline-register-error {
+  padding: .7rem;
+  border-inline-start: 2px solid #9b3f4f;
+  background: #f8e9e8;
+  color: #7d2f3d;
+  font-size: .9rem;
+}
+
+html.html-login-page .eloura-box-login .form-error.validation-summary-valid {
+  display: none;
+}
+
+html.html-login-page .eloura-box-login .mode-switcher {
+  display: flex;
+  justify-content: center;
+  gap: .5rem;
+}
+
+html.html-login-page .eloura-box-login .mode-switcher:not(:has(.mode-button:not([style*="none"]))) {
+  display: none;
+}
+
+html.html-login-page .eloura-box-login .mode-button,
+html.html-login-page .eloura-box-login .register-back {
+  padding: .4rem .75rem;
+  border: 1px solid #d6c8b8;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--box-gold-light);
+  font: inherit;
+  font-size: .875rem;
+  cursor: pointer;
+}
+
+html.html-login-page .eloura-box-login .register-back {
+  margin-bottom: 1rem;
+}
+
+html.html-login-page .eloura-box-login .inline-register-form .fieldset {
+  margin: 1.25rem 0;
+}
+
+html.html-login-page .eloura-box-login .inline-register-form .fieldset > .title {
+  margin-bottom: .8rem;
+  color: var(--box-gold-light);
+  font-family: var(--eb-serif, Georgia, serif);
+  font-size: 1.1rem;
+}
+
+html.html-login-page .eloura-box-login .inline-register-form .inputs {
+  display: grid;
+  min-width: 0;
+  gap: .35rem;
+}
+
+html.html-login-page .eloura-box-login .inline-register-form .gender {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .8rem;
+}
+
+html.html-login-page .eloura-box-login .inline-register-form :is(input[type="checkbox"], input[type="radio"]) {
+  accent-color: var(--box-gold);
+}
+
+html.html-login-page .eloura-box-login .inline-register-form .buttons {
+  margin-top: 1rem;
+}
+
+
+/* Keep the account form in the reveal panel without the storefront's extra card. */
+html.html-login-page .master-wrapper-content .login-page.eloura-box-login .panel .returning-wrapper,
+html.html-login-page .master-wrapper-content .login-page.eloura-box-login .panel .form-fields {
+  display: block;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+html.html-login-page .master-wrapper-content .login-page.eloura-box-login .panel .returning-wrapper > form {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+}
+html.html-login-page .master-wrapper-content .login-page.eloura-box-login .panel .returning-wrapper > form::before {
+  display: none;
+  content: none;
+}
+html.html-login-page .master-wrapper-content .login-page.eloura-box-login .panel .form-fields {
+  display: grid;
+  gap: 1rem;
+}
+
+@keyframes eloura-login-form-out {
+  0% { transform: translate(var(--reveal-offset-x, 0px), var(--reveal-offset-y, 0px)) scale(.13); }
+  26% { transform: translate(calc(var(--reveal-offset-x, 0px) * .32), calc(var(--reveal-offset-y, 0px) * .32)) scale(.42); }
+  65% { transform: translate(0, -4px) scale(.91); }
+  100% { transform: none; }
+}
+@keyframes eloura-box-away {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes eloura-rim-cover {
+  0%, 65% { visibility: visible; }
+  100% { visibility: hidden; }
+}
+@media (max-width: 760px) {
+  html.html-login-page .eloura-box-login .eloura-login-stage {
+    --box-size: min(calc(100% + 36px), calc(100svh + 8px));
+    --closed-zoom: 1.16;
+    padding: 24px 16px 36px;
+  }
+}
+@media (max-width: 420px) {
+  html.html-login-page .eloura-box-login .panel { padding: 1.5rem 1.2rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.html-login-page .eloura-box-login *,
+  html.html-login-page .eloura-box-login *::before,
+  html.html-login-page .eloura-box-login *::after { animation: none !important; transition: none !important; }
+  html.html-login-page .eloura-box-login.is-open .box-zone { visibility: hidden; }
+}
+

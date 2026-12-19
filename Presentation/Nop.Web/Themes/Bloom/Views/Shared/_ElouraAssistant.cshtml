@@ -1,0 +1,35 @@
+@using Nop.Core
+@inject IWorkContext workContext
+@{
+    var ar = (await workContext.GetWorkingLanguageAsync()).UniqueSeoCode == "ar";
+}
+<div class="eloura-assistant" id="eloura-assistant"
+     data-search-url="@Url.Action("Search", "ElouraAssistant")"
+     data-image-search-url="@Url.Action("SearchByImage", "ElouraAssistant")"
+     data-language="@(ar ? "ar" : "en")">
+    <div class="eloura-assistant__token" hidden>@Html.AntiForgeryToken()</div>
+    <section class="eloura-assistant__panel" id="eloura-assistant-panel" aria-label="@(ar ? "إلورا" : "Eloura")" hidden>
+        <header>
+            <div class="eloura-assistant__identity">
+                <img class="eloura-assistant__avatar" src="@Url.Content("~/Themes/Bloom/Content/images/eloura-assistant-robot-head.png")" alt="" />
+                <div><strong>@(ar ? "إلورا" : "Eloura")</strong><small>@(ar ? "مساعدة التسوق" : "Shopping assistant")</small></div>
+            </div>
+            <button type="button" class="eloura-assistant__close" aria-label="@(ar ? "إغلاق" : "Close")">×</button>
+        </header>
+        <div class="eloura-assistant__messages" role="log" aria-live="polite"></div>
+        <form class="eloura-assistant__form">
+            <input class="eloura-assistant__text-input" type="text" maxlength="250" required autocomplete="off"
+                   aria-label="@(ar ? "رسالتك" : "Your message")" placeholder="@(ar ? "اسأليني عن منتجات إلورا…" : "Ask about Eloura products…")" />
+            <input class="eloura-assistant__image-input" type="file" accept="image/jpeg,image/png,image/webp" hidden
+                   aria-label="@(ar ? "ارفعي صورة للبحث عن قطع مشابهة" : "Upload a photo to find similar products")" />
+            <button class="eloura-assistant__upload" type="button" aria-label="@(ar ? "ارفعي صورة للبحث عن قطع مشابهة" : "Upload a photo to find similar products")"
+                    title="@(ar ? "ابحثي عن قطع مشابهة بصورة" : "Find similar products from a photo")">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h3l1.5-2h7l1.5 2h3a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5h-16A1.5 1.5 0 0 1 2.5 18v-9A1.5 1.5 0 0 1 4 7.5Z"/><circle cx="12" cy="13" r="3.5"/></svg>
+            </button>
+            <button type="submit">@(ar ? "إرسال" : "Send")</button>
+        </form>
+    </section>
+    <button type="button" class="eloura-assistant__toggle" aria-label="@(ar ? "افتحي مساعد إلورا" : "Open Eloura assistant")" title="@(ar ? "مساعدة التسوق من إلورا" : "Eloura shopping assistant")" aria-expanded="false" aria-controls="eloura-assistant-panel">
+        <img src="@Url.Content("~/Themes/Bloom/Content/images/eloura-assistant-robot-full.png")" alt="" />
+    </button>
+</div>

@@ -1,0 +1,906 @@
+/* Editorial homepage, shared masthead and footer. */
+html.eloura-storefront :is(body, .master-wrapper-page, .home-page) {
+  background: var(--eb-ivory);
+  color: var(--eb-ink);
+}
+html:has(.eloura-boutique) .master-wrapper-content {
+  width: 100%;
+  max-width: none;
+  padding: 0;
+}
+html:has(.eloura-boutique) .master-column-wrapper { gap: 0; }
+html:has(.eloura-boutique) .page.home-page { margin: 0; }
+.page.home-page .page-body.eloura-boutique {
+  display: block;
+  padding: 0;
+  margin: 0;
+  background: var(--eb-ivory);
+  color: var(--eb-ink);
+}
+.eloura-boutique :is(h1, h2, h3) {
+  font-family: var(--eb-serif);
+  font-weight: 400;
+  color: inherit;
+  letter-spacing: normal;
+}
+.eloura-boutique :is(a, button):focus-visible,
+html.eloura-storefront .eloura-footer :is(a, button, input):focus-visible {
+  outline: 2px solid var(--eb-gold);
+  outline-offset: 3px;
+}
+
+/* Announcement, masthead and navigation */
+html.eloura-storefront .master-wrapper-page .bloom-header-wrap {
+  padding: 0;
+  border: 0;
+  background: var(--eb-ivory);
+  box-shadow: none;
+}
+html.html-home-page.bloom-sticky-header .bloom-header-wrap { position: relative; top: auto; }
+html.eloura-storefront .bloom-header-wrap > .eloura-header,
+html.eloura-storefront .eloura-header .bloom-mainbar,
+html.eloura-storefront .eloura-header .eloura-nav-shell {
+  direction: ltr;
+  background: var(--eb-ivory);
+}
+.eloura-home-announcement {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 7px var(--eb-gutter);
+  background: var(--eb-deep);
+  color: #eee4cb;
+  font: 500 .68rem/1.3 Arial, sans-serif;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+.eloura-home-announcement a { color: inherit; text-decoration: none; }
+.eloura-home-announcement a:hover { text-decoration: underline; }
+html.eloura-storefront .eloura-header .eloura-nav-shell {
+  display: grid;
+  grid-template-columns: minmax(100px, 1fr) minmax(180px, 420px) minmax(190px, 1fr);
+  grid-template-areas: "logo search tools" "nav nav nav";
+  gap: 0 18px;
+  max-width: none;
+  width: auto;
+  min-height: 0;
+  margin: 0 var(--eb-gutter);
+  padding: 7px 0 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+html.eloura-storefront .eloura-nav-shell .header-logo {
+  grid-area: logo;
+  justify-self: start;
+  text-align: start;
+}
+html.eloura-storefront .eloura-nav-shell .header-logo .eloura-brand-logo {
+  display: block;
+  width: clamp(105px, 10vw, 150px);
+  height: auto;
+  max-height: 90px;
+  object-fit: contain;
+}
+.eloura-home-search { grid-area: search; min-width: 0; }
+html.eloura-storefront .eloura-home-search .search-box-text {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #c8c3b7;
+  border-radius: 30px;
+  background: #faf8f3;
+  color: var(--eb-ink);
+}
+html.eloura-storefront .eloura-home-search .search-box-button {
+  border: 0;
+  background: transparent;
+  color: var(--eb-forest);
+}
+html.eloura-storefront .eloura-nav-shell .eloura-nav-tools {
+  grid-area: tools;
+  justify-self: end;
+  color: var(--eb-ink);
+}
+html.eloura-storefront .eloura-nav-tools :is(a, button, .bloom-hl__btn) { color: var(--eb-ink); }
+html.eloura-storefront .eloura-nav-tools .header-selectors-wrapper select {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  color: var(--eb-ink);
+}
+html.eloura-storefront .eloura-desktop-nav {
+  grid-area: nav;
+  justify-self: stretch;
+  border-top: 1px solid var(--eb-line);
+}
+html.eloura-storefront .eloura-desktop-nav .menu {
+  direction: ltr;
+  justify-content: center;
+  gap: clamp(15px, 3.5vw, 65px);
+}
+html.eloura-storefront .eloura-desktop-nav .menu > .menu__item > .menu__link {
+  height: 39px;
+  padding: 0 3px;
+  border-radius: 0;
+  color: var(--eb-ink);
+  font: 500 clamp(.68rem, .8vw, .9rem)/1.2 var(--eb-serif);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  background: transparent;
+}
+html.eloura-storefront .eloura-desktop-nav .menu__link:is(.is-active, :hover, :focus-visible) {
+  color: #725a31;
+  box-shadow: inset 0 -2px var(--eb-gold);
+}
+
+/* Product-led category carousel, with an in-focus main image and overlapping previews. */
+.eloura-boutique-hero {
+  --hero-main-start: 38%;
+  --hero-preview-width: clamp(290px, 26vw, 400px);
+  --hero-preview-inset: clamp(24px, 3vw, 60px);
+  --hero-image-gap: clamp(18px, 2vw, 36px);
+  direction: ltr;
+  position: relative;
+  isolation: isolate;
+  display: block;
+  min-height: clamp(520px, 47vw, 700px);
+  overflow: hidden;
+  touch-action: pan-y pinch-zoom;
+  background: var(--eb-deep);
+  color: #fff9eb;
+}
+.eloura-boutique-hero::after {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(9, 23, 18, .44) 0%, rgba(13, 28, 22, .24) 38%, rgba(14, 28, 21, .04) 75%);
+  content: "";
+  pointer-events: none;
+}
+.eloura-boutique-hero__slides { position: absolute; inset: 0; min-height: inherit; }
+.eloura-boutique-hero__slide {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: block;
+  min-height: inherit;
+  animation: eloura-hero-reveal .7s ease both;
+}
+.eloura-boutique-hero__slide[hidden] { display: none; }
+@keyframes eloura-hero-reveal {
+  from { opacity: 0; transform: scale(1.015); }
+  to { opacity: 1; }
+}
+.eloura-boutique-hero__image {
+  position: absolute;
+  top: 50%;
+  left: var(--hero-main-start);
+  width: clamp(320px, 29vw, 510px);
+  max-width: calc(100% - var(--hero-main-start) - var(--hero-preview-width) - var(--hero-preview-inset) - var(--hero-image-gap));
+  height: min(84%, 500px);
+  overflow: hidden;
+  background: transparent;
+  transform: translateY(-50%);
+}
+.eloura-boutique-hero__image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  filter: drop-shadow(0 16px 28px rgba(5, 16, 11, .3));
+}
+.eloura-boutique-hero__image.eloura-boutique-hero__image--framed {
+  height: auto;
+  aspect-ratio: 6 / 5;
+  border-radius: clamp(12px, 1.2vw, 22px);
+}
+.eloura-boutique-hero__image--framed img {
+  object-fit: cover;
+  transform: scale(1.1);
+  filter: none;
+}
+.eloura-boutique-hero__content {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: clamp(24px, 5vw, 100px);
+  width: min(30%, 540px);
+  padding: 0 0 30px;
+  transform: translateY(-50%);
+}
+.eloura-boutique-hero h1 {
+  max-width: 16ch;
+  margin: 8px 0 0;
+  color: #fff9eb !important;
+  font-size: clamp(2.5rem, 5.1vw, 6rem);
+  line-height: 1.05;
+  text-wrap: balance;
+}
+.eloura-boutique-hero .eloura-boutique-kicker {
+  margin: 0;
+  color: #f1d99d !important;
+  font: 600 .7rem/1.4 Arial, sans-serif;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+.eloura-boutique-hero__ornament {
+  display: block;
+  margin: clamp(12px, 1.4vw, 24px) 0;
+  color: #f1d99d;
+  font: 400 .9rem/1 var(--eb-serif);
+  letter-spacing: .1em;
+}
+.eloura-boutique-hero__content > p {
+  max-width: 42ch;
+  margin: 0 0 clamp(18px, 2vw, 34px);
+  color: #fff9eb !important;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, .25);
+  font: 400 clamp(1rem, 1.35vw, 1.4rem)/1.6 var(--eb-serif);
+}
+.eloura-boutique-hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.eloura-boutique-hero__previews {
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  right: var(--hero-preview-inset);
+  display: flex;
+  align-items: center;
+  width: var(--hero-preview-width);
+  gap: clamp(8px, 1vw, 16px);
+  transform: translateY(-50%);
+}
+.eloura-boutique-hero__preview {
+  position: relative;
+  flex: 1 1 0;
+  display: block;
+  min-width: 0;
+  aspect-ratio: .68;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid rgba(255, 248, 229, .58);
+  border-radius: 10px;
+  background: var(--eb-deep);
+  box-shadow: 0 10px 28px rgba(4, 14, 10, .22);
+  cursor: pointer;
+  opacity: .76;
+  transition: transform .25s ease, opacity .25s ease, border-color .25s ease;
+}
+.eloura-boutique-hero__preview[hidden] { display: none; }
+.eloura-boutique-hero__preview:hover,
+.eloura-boutique-hero__preview:focus-visible,
+.eloura-boutique-hero__preview.is-next { opacity: 1; border-color: #d7c28c; }
+.eloura-boutique-hero__preview img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.eloura-boutique-hero__preview span {
+  position: absolute;
+  inset: auto 0 0;
+  overflow: hidden;
+  padding: 18px 9px 8px;
+  background: linear-gradient(transparent, rgba(7, 20, 15, .82));
+  color: #fff9eb;
+  font: 500 .7rem/1.3 var(--eb-serif);
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.eloura-boutique-hero__controls {
+  position: absolute;
+  z-index: 3;
+  bottom: 18px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transform: translateX(-50%);
+  color: #fff9eb;
+  font: 500 .75rem/1.3 Arial, sans-serif;
+}
+.eloura-boutique-hero__scroll-hint::before {
+  display: inline-block;
+  width: 11px;
+  height: 17px;
+  margin-inline-end: 7px;
+  border: 1px solid currentColor;
+  border-radius: 7px;
+  vertical-align: middle;
+  content: "";
+}
+.eloura-boutique-hero__swipe-hint { display: none; }
+.eloura-boutique-hero:focus-visible,
+.eloura-boutique-hero__preview:focus-visible { outline: 2px solid #d7c28c; outline-offset: 3px; }
+.eloura-boutique-hero__count { color: #e4d4a6; font-size: .7rem; letter-spacing: .1em; white-space: nowrap; }
+@media (pointer: coarse) {
+  .eloura-boutique-hero__scroll-hint { display: none; }
+  .eloura-boutique-hero__swipe-hint { display: inline; }
+}
+.eloura-boutique-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 42px;
+  padding: 11px 20px;
+  border: 1px solid #66725e;
+  border-radius: 0;
+  background: var(--eb-deep);
+  color: #fff8e5;
+  font: 600 .76rem/1.2 Arial, sans-serif;
+  text-decoration: none;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.eloura-boutique-button:hover { background: #33473a; color: #fff8e5; }
+.eloura-tour-trigger {
+  padding: 6px 0;
+  border: 0;
+  border-bottom: 1px solid #c2ad79;
+  border-radius: 0;
+  background: transparent;
+  color: #f4ebd9;
+  font: 500 .76rem/1.3 Arial, sans-serif;
+  cursor: pointer;
+}
+.eloura-boutique-promises {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 13px var(--eb-gutter);
+  background: var(--eb-deep);
+  color: #f2e8d2;
+}
+.eloura-boutique-promise {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 0 10px;
+}
+.eloura-boutique-promise + .eloura-boutique-promise { border-inline-start: 1px solid #536052; }
+.eloura-boutique-promise .eloura-icon { flex: 0 0 28px; width: 28px; height: 28px; color: #c9b485; }
+.eloura-boutique-promise strong, .eloura-boutique-promise span { display: block; }
+.eloura-boutique-promise strong {
+  font: 600 .7rem/1.3 Arial, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+.eloura-boutique-promise span { font: 400 .67rem/1.4 Arial, sans-serif; color: #d5cbb6; }
+
+/* Centered editorial sections, product photography and category tiles */
+.eloura-boutique-content {
+  width: calc(100% - 2 * var(--eb-gutter));
+  max-width: 1560px;
+  margin-inline: auto;
+  padding: clamp(20px, 2.2vw, 42px) 0 clamp(24px, 3vw, 54px);
+}
+.eloura-boutique-section + .eloura-boutique-section { margin-top: clamp(22px, 2.4vw, 44px); }
+.eloura-boutique-heading {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 0 clamp(13px, 1.4vw, 25px);
+  text-align: center;
+}
+.eloura-boutique-heading h2 {
+  margin: 0;
+  font-size: clamp(1.35rem, 2.05vw, 2.4rem);
+  line-height: 1.15;
+  text-transform: uppercase;
+  letter-spacing: .055em;
+}
+.eloura-boutique-heading p {
+  margin: 4px 0 0;
+  color: var(--eb-muted);
+  font: 400 clamp(.78rem, 1vw, 1rem)/1.4 var(--eb-serif);
+}
+.eloura-boutique-heading > a {
+  position: absolute;
+  inset-inline-end: 0;
+  bottom: 0;
+  color: var(--eb-forest);
+  font: 600 .68rem/1.3 Arial, sans-serif;
+  letter-spacing: .06em;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-transform: uppercase;
+}
+.eloura-boutique-products {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(10px, 1.35vw, 25px);
+}
+.eloura-boutique .eloura-product { display: block; min-width: 0; }
+.eloura-boutique .eloura-product .product-item {
+  position: relative;
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+}
+.eloura-boutique .eloura-product .picture {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: #e8e1d6;
+}
+.eloura-boutique .eloura-product .picture :is(a, .swiper, .swiper-wrapper, .swiper-slide) { width: 100%; height: 100%; }
+.eloura-boutique .eloura-product .picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .35s ease;
+}
+.eloura-boutique .eloura-product:hover .picture img { transform: scale(1.035); }
+.eloura-boutique .eloura-product .details {
+  display: block;
+  padding: 11px 3px 0;
+  text-align: center;
+  color: var(--eb-ink);
+}
+.eloura-boutique .eloura-product .product-title {
+  margin: 0 0 5px;
+  color: var(--eb-ink);
+  font: 400 clamp(.88rem, 1.15vw, 1.2rem)/1.3 var(--eb-serif);
+}
+.eloura-boutique .eloura-product .product-title a { color: inherit; text-decoration: none; }
+.eloura-boutique .eloura-product .product-title a:hover { text-decoration: underline; }
+.eloura-boutique .eloura-product :is(.sku, .description, .product-rating-box, .eloura-product__details, .add-to-compare-list-button, .tax-shipping-info) {
+  display: none;
+}
+.eloura-boutique .eloura-product .prices { margin: 0; color: var(--eb-ink); }
+.eloura-boutique .eloura-product .actual-price { font: 600 .88rem/1.4 Arial, sans-serif; color: var(--eb-ink); }
+.eloura-boutique .eloura-product .buttons {
+  display: flex;
+  justify-content: center;
+  margin: 8px 0 0;
+}
+.eloura-boutique .eloura-product .product-box-add-to-cart-button {
+  flex: 0 1 auto;
+  min-height: 28px;
+  padding: 5px 10px;
+  border: 1px solid #bdc3b2;
+  border-radius: 0;
+  background: transparent;
+  color: var(--eb-forest);
+  font: 500 .72rem/1.3 Arial, sans-serif;
+}
+.eloura-boutique .eloura-product .product-box-add-to-cart-button:hover {
+  background: var(--eb-forest);
+  border-color: var(--eb-forest);
+  color: white;
+}
+.eloura-boutique .eloura-product .buttons .add-to-wishlist-button {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: 8px;
+  inset-inline-end: 8px;
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  min-height: 34px !important;
+  padding: 0;
+  border: 1px solid #e2d9c8;
+  border-radius: 50%;
+  background: #faf7f0;
+  color: var(--eb-forest);
+  font-size: 0;
+}
+.eloura-boutique .eloura-product .buttons .add-to-wishlist-button::before {
+  width: 15px;
+  height: 15px;
+}
+.eloura-boutique .eloura-product .buttons .add-to-wishlist-button.is-in-wishlist {
+  background: var(--eb-forest);
+  border-color: var(--eb-forest);
+  color: #fff;
+}
+.eloura-boutique-categories {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(8px, 1.1vw, 20px);
+}
+.eloura-boutique-category {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1.65 / 1;
+  overflow: hidden;
+  background: var(--eb-deep);
+  background: #777462;
+  color: #fff9e9;
+  text-decoration: none;
+}
+.eloura-boutique-category img, .eloura-boutique-category::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.eloura-boutique-category img { z-index: 0; object-fit: cover; object-position: center; transition: transform .35s ease; }
+.eloura-boutique-category::after {
+  content: "";
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(0deg, rgba(28, 29, 19, .72), rgba(28, 29, 19, .05) 75%);
+}
+.eloura-boutique-category:hover img { transform: scale(1.04); }
+.eloura-boutique-category > .eloura-icon { width: 40px; height: 40px; align-self: start; margin-top: 12px; }
+.eloura-boutique-category > span {
+  position: absolute;
+  z-index: 2;
+  inset-inline: 8px;
+  bottom: 10px;
+  text-align: center;
+  font: 400 clamp(.9rem, 1.2vw, 1.25rem)/1.2 var(--eb-serif);
+  text-shadow: 0 1px 3px #30291e;
+}
+.eloura-boutique-category small { font-size: .75em; }
+
+/* Campaign strip and the gift/review pair */
+.eloura-boutique-promo {
+  direction: ltr;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: clamp(150px, 15vw, 290px);
+  margin: clamp(22px, 2.5vw, 45px) 0 12px;
+  overflow: hidden;
+  background: var(--eb-deep);
+  color: #f9f0dc;
+}
+.eloura-boutique-promo > div:first-child { padding: clamp(18px, 2.5vw, 46px) 5%; width: 58%; }
+.eloura-boutique-kicker {
+  margin: 0 0 5px;
+  font: 600 .67rem/1.4 Arial, sans-serif;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+.eloura-boutique-promo h2 {
+  max-width: 24ch;
+  margin: 0 0 12px;
+  font-size: clamp(1.45rem, 2.5vw, 2.8rem);
+  line-height: 1.1;
+}
+.eloura-boutique-promo__image {
+  position: absolute;
+  z-index: -1;
+  inset-block: 0;
+  right: 0;
+  width: 70%;
+  background: url("../images/eloura/boutique-campaign-v1.png") right 47% / cover no-repeat;
+  mask-image: linear-gradient(to right, transparent, #000 20%);
+}
+.eloura-boutique-split { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.eloura-boutique-gift, .eloura-boutique-review {
+  min-width: 0;
+  min-height: clamp(135px, 13vw, 245px);
+  border: 1px solid var(--eb-line);
+  background: var(--eb-paper);
+}
+.eloura-boutique-gift { display: grid; grid-template-columns: 45% 55%; }
+.eloura-boutique-gift img { width: 100%; height: 100%; min-height: 0; object-fit: cover; }
+.eloura-boutique-gift > div, .eloura-boutique-review { padding: clamp(12px, 2vw, 35px); }
+.eloura-boutique-split h2 {
+  margin: 0 0 6px;
+  font-size: clamp(1.05rem, 1.65vw, 1.9rem);
+  line-height: 1.15;
+}
+.eloura-boutique-split p, .eloura-boutique-review blockquote {
+  color: var(--eb-muted);
+  font: 400 clamp(.8rem, 1vw, 1rem)/1.45 var(--eb-serif);
+}
+.eloura-boutique-gift a { color: var(--eb-forest); font-size: .75rem; font-weight: 600; text-transform: uppercase; }
+.eloura-boutique-review { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+.eloura-boutique-review blockquote { margin: 5px 0; max-width: 48ch; }
+.eloura-boutique-review .eloura-boutique-review__stars { color: #95743d; letter-spacing: .12em; }
+.eloura-boutique-why { padding: clamp(20px, 2.5vw, 44px) 0 0; text-align: center; }
+.eloura-boutique-why h2 {
+  margin: 0 0 12px;
+  font-size: clamp(1.1rem, 1.6vw, 1.8rem);
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+.eloura-boutique-why__items { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.eloura-boutique-why__items > div {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  color: var(--eb-muted);
+  font: 500 clamp(.72rem, .9vw, .95rem)/1.3 Arial, sans-serif;
+}
+.eloura-boutique-why__items .eloura-icon { width: 27px; height: 27px; color: #86744d; flex: 0 0 27px; }
+
+/* Shared forest-green footer */
+html.eloura-storefront .footer.eloura-footer {
+  background: var(--eb-deep);
+  color: #eee8d9;
+  border: 0;
+}
+html.eloura-storefront .eloura-footer__grid h2 {
+  margin: 0 0 8px;
+  color: #f3e9d2;
+  font: 400 clamp(.95rem, 1.35vw, 1.45rem)/1.25 var(--eb-serif);
+  text-transform: uppercase;
+  letter-spacing: .055em;
+}
+html.eloura-storefront .eloura-footer__inner {
+  width: calc(100% - 2 * var(--eb-gutter));
+  max-width: 1560px;
+  margin-inline: auto;
+  padding: clamp(24px, 3vw, 50px) 0 14px;
+}
+html.eloura-storefront .eloura-footer__grid {
+  direction: ltr;
+  grid-template-columns: 1.6fr 1fr 1.25fr 1.15fr;
+  gap: clamp(16px, 2.5vw, 48px);
+  padding-bottom: 22px;
+}
+html.eloura-storefront .eloura-footer__logo .eloura-brand-logo {
+  width: 145px;
+  max-width: 100%;
+  max-height: none;
+  height: auto;
+  filter: brightness(0) invert(.89) sepia(.18);
+}
+html.eloura-storefront .eloura-footer__brand p,
+html.eloura-storefront .eloura-footer__grid a,
+html.eloura-storefront .eloura-footer__bottom { color: #ded8c7; }
+html.eloura-storefront .eloura-footer__brand p { margin: 8px 0; font-size: .83rem; }
+html.eloura-storefront .eloura-footer__grid ul { gap: 6px; }
+html.eloura-storefront .eloura-footer__grid li a { font: 400 .82rem/1.4 Arial, sans-serif; }
+html.eloura-storefront .eloura-footer__grid a:hover { color: #fff0c6; }
+html.eloura-storefront .eloura-footer__social a { width: 28px; height: 28px; color: #cfb881; }
+html.eloura-storefront .eloura-footer__social a .eloura-icon { width: 18px; height: 18px; }
+html.eloura-storefront .eloura-footer__social a:is(:hover, :focus-visible) { background: #3c5041; color: #f3e9d2; }
+html.eloura-storefront .eloura-footer__art { display: none; }
+html.eloura-storefront .eloura-footer__bottom { border-color: #536052; font-size: .7rem; }
+html.eloura-storefront .eloura-footer__bottom a { color: inherit; }
+
+/* Scroll-controlled showroom video */
+.eloura-tour-dialog {
+  width: min(920px, 94vw);
+  max-width: none;
+  max-height: 88dvh;
+  padding: 0;
+  border: 1px solid #a99870;
+  background: #1d2c23;
+  color: #f6edd7;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.eloura-tour-dialog::backdrop { background: rgba(20, 24, 18, .74); }
+body:has(.eloura-tour-dialog:modal) { overflow: hidden; }
+.eloura-tour-dialog__top {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 18px;
+  background: #1d2c23;
+}
+.eloura-tour-dialog__top h2 { margin: 0; color: inherit; font: 400 1.35rem/1.3 var(--eb-serif); }
+.eloura-tour-dialog__top button { border: 0; background: transparent; color: inherit; font-size: 1.8rem; cursor: pointer; }
+.eloura-tour-dialog__hint { margin: 0; padding: 8px 18px; font-size: .8rem; color: #e0d3b5; }
+.eloura-tour-track { height: 230vh; }
+.eloura-tour-stage { position: sticky; top: 55px; background: #121a15; }
+.eloura-tour-stage video { display: block; width: 100%; max-height: 65dvh; aspect-ratio: 16 / 9; object-fit: contain; }
+.eloura-tour-stage p {
+  position: absolute;
+  bottom: 8px;
+  inset-inline-start: 12px;
+  margin: 0;
+  padding: 5px 10px;
+  background: rgba(29, 44, 35, .85);
+  color: #f6edd7;
+  font-size: .85rem;
+}
+.eloura-tour-dialog.is-reduced-motion .eloura-tour-track { height: auto; }
+.eloura-tour-dialog.is-reduced-motion .eloura-tour-stage { position: relative; top: auto; }
+
+@media (min-width: 1024px) {
+  html.eloura-storefront .eloura-nav-shell .bloom-menu-button { display: none; }
+}
+@media (max-width: 1023px) {
+  html.eloura-storefront .eloura-header .eloura-nav-shell {
+    grid-template-columns: 1fr auto 1fr;
+    grid-template-areas: "menu logo tools" "search search search";
+    padding: 5px 0 10px;
+    gap: 5px;
+  }
+  html.eloura-storefront .eloura-nav-shell .bloom-menu-button { grid-area: menu; justify-self: start; }
+  html.eloura-storefront .eloura-nav-shell .header-logo { justify-self: center; }
+  html.eloura-storefront .eloura-desktop-nav { display: none; }
+  .eloura-boutique-hero {
+    --hero-preview-width: clamp(180px, 27vw, 300px);
+    --hero-preview-inset: 2vw;
+    --hero-image-gap: 14px;
+    min-height: clamp(500px, 65vw, 650px);
+  }
+  .eloura-boutique-hero__content { left: 4vw; width: 30%; }
+  .eloura-boutique-hero__image { width: clamp(240px, 34vw, 370px); height: min(78%, 390px); }
+  .eloura-boutique-products { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  html.eloura-storefront .eloura-footer__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 650px) {
+  .eloura-home-announcement { justify-content: center; font-size: .6rem; text-align: center; }
+  .eloura-home-announcement a { display: none; }
+  .eloura-boutique-hero { min-height: 760px; }
+  .eloura-boutique-hero::after { background: linear-gradient(0deg, rgba(9, 23, 18, .9) 0%, rgba(13, 28, 22, .67) 38%, rgba(14, 28, 21, .08) 78%); }
+  .eloura-boutique-hero__slides,
+  .eloura-boutique-hero__slide { min-height: 760px; }
+  .eloura-boutique-hero__image { top: 22px; right: 50%; left: auto; width: min(74vw, 350px); max-width: none; height: 300px; transform: translateX(50%); }
+  .eloura-boutique-hero__content {
+    top: 330px;
+    bottom: auto;
+    left: 22px;
+    width: calc(100% - 44px);
+    padding: 0;
+    transform: none;
+  }
+  .eloura-boutique-hero h1 { max-width: 13ch; font-size: clamp(2.15rem, 9vw, 3.6rem); }
+  .eloura-boutique-hero__content > p { display: -webkit-box; max-width: 35ch; margin-bottom: 17px; overflow: hidden; font-size: .95rem; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+  .eloura-boutique-hero__previews {
+    top: auto;
+    right: 50%;
+    bottom: 62px;
+    width: min(72%, 310px);
+    gap: 7px;
+    transform: translateX(50%);
+  }
+  .eloura-boutique-hero__preview { aspect-ratio: .72; border-radius: 7px; }
+  .eloura-boutique-hero__preview span { padding: 15px 5px 5px; font-size: .52rem; }
+  .eloura-boutique-hero__controls { bottom: 18px; left: 50%; gap: 8px; }
+  .eloura-boutique-promises { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 0; padding-block: 14px; }
+  .eloura-boutique-promise { justify-content: start; gap: 7px; padding-inline: 6px; }
+  .eloura-boutique-promise:nth-child(3) { border-inline-start: 0; }
+  .eloura-boutique-promise .eloura-icon { flex-basis: 23px; width: 23px; height: 23px; }
+  .eloura-boutique-promise strong { font-size: .59rem; }
+  .eloura-boutique-promise span { font-size: .59rem; }
+  .eloura-boutique-heading { flex-direction: column; gap: 6px; }
+  .eloura-boutique-heading > a { position: static; }
+  .eloura-boutique-products { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 10px; }
+  .eloura-boutique-categories { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .eloura-boutique-category { aspect-ratio: 1.3 / 1; }
+  .eloura-boutique-promo > div:first-child { width: 65%; }
+  .eloura-boutique-promo__image { width: 55%; background-position: right center; }
+  .eloura-boutique-split { grid-template-columns: 1fr; }
+  .eloura-boutique-why__items { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  html.eloura-storefront .eloura-footer__grid { gap: 18px 12px; }
+  html.eloura-storefront .eloura-footer__brand { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .eloura-boutique *, .eloura-boutique *::before, .eloura-boutique *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
+/* Keep the campaign composition consistent in both languages. */
+html[dir="rtl"] :is(.eloura-boutique-hero__content, .eloura-boutique-promo > div:first-child) {
+  text-align: left;
+}
+html[dir="rtl"] :is(.eloura-home-search, .eloura-nav-tools, .eloura-desktop-nav a, .eloura-footer__grid > section) {
+  direction: rtl;
+}
+
+/* Align the editorial copy with the left-hand edge of the campaign. */
+.eloura-boutique-hero__content,
+.eloura-boutique-promo > div:first-child,
+html[dir="rtl"] .eloura-boutique-hero__content,
+html[dir="rtl"] .eloura-boutique-promo > div:first-child {
+  direction: ltr;
+  text-align: left;
+}
+.eloura-boutique-hero h1 { max-width: none; text-wrap: initial; }
+html[dir="rtl"] .eloura-boutique-hero__content :is(h1, p),
+html[dir="rtl"] .eloura-boutique-promo > div:first-child :is(h2, p) {
+  direction: rtl;
+  text-align: left;
+}
+.eloura-boutique-hero__actions { direction: ltr; justify-content: flex-start; }
+html[dir="rtl"] .eloura-boutique-hero__actions > *,
+html[dir="rtl"] .eloura-boutique-promo .eloura-boutique-button { direction: rtl; }
+
+/* Match the square, edge-to-edge photography in the collection rows. */
+.eloura-boutique .eloura-product .picture > a { padding: 0; }
+.eloura-boutique .eloura-product .picture { margin-bottom: 0; }
+.eloura-boutique .eloura-product .buttons .add-to-wishlist-button {
+  left: auto;
+  right: 8px;
+}
+.eloura-boutique section[aria-labelledby="eloura-new-title"] .picture::after {
+  content: "NEW";
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 3px 6px;
+  background: #79643e;
+  color: #fff8e8;
+  font: 600 .6rem/1.2 Arial, sans-serif;
+  letter-spacing: .07em;
+  pointer-events: none;
+}
+html[dir="rtl"] .eloura-boutique section[aria-labelledby="eloura-new-title"] .picture::after {
+  content: "جديد";
+  letter-spacing: 0;
+}
+
+/* Override the general Bloom action palette on this home page only. */
+html.eloura-storefront .master-wrapper-page .eloura-boutique .product-box-add-to-cart-button:not(:disabled) {
+  min-height: 32px;
+  padding: 6px 14px;
+  border: 1px solid #9b9e8a !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--eb-forest) !important;
+  font-size: .8rem;
+}
+html.eloura-storefront .master-wrapper-page .eloura-boutique .product-box-add-to-cart-button:not(:disabled):hover {
+  background: var(--eb-forest) !important;
+  border-color: var(--eb-forest);
+  color: #fff8e8 !important;
+}
+html.eloura-storefront .master-wrapper-page .eloura-home-search .search-box-button {
+  background: transparent !important;
+  color: var(--eb-forest) !important;
+  border: 0;
+}
+html.eloura-storefront .eloura-assistant__toggle {
+  background: transparent !important;
+  color: inherit;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+html.eloura-storefront .eloura-header .eloura-nav-tools { direction: ltr; gap: 10px; }
+html.eloura-storefront .eloura-header .eloura-nav-tools .header-links > ul { direction: ltr; }
+html.eloura-storefront .eloura-header .eloura-nav-tools .bloom-hl__btn {
+  width: auto;
+  height: auto;
+  min-height: 36px;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 0;
+  background: transparent !important;
+  color: var(--eb-forest) !important;
+}
+html.eloura-storefront .eloura-header .eloura-nav-tools .bloom-hl__btn > .bloom-icon {
+  display: block;
+}
+html.eloura-storefront .eloura-header .eloura-nav-tools .bloom-hl__btn > .bloom-hl__label {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 0;
+  overflow: visible;
+  clip: auto;
+  font-size: .7rem;
+}
+@media (min-width: 1024px) {
+  html.eloura-storefront .eloura-header .eloura-nav-shell {
+    grid-template-columns: minmax(100px, 1fr) minmax(160px, min(30vw, 420px)) max-content;
+  }
+}
+@media (max-width: 1023px) {
+  html.eloura-storefront .eloura-header .eloura-nav-tools .bloom-hl--register { display: none; }
+  html.eloura-storefront .eloura-header .eloura-nav-tools :is(.bloom-hl--account, .bloom-hl--wishlist) { display: list-item; }
+  html.eloura-storefront .eloura-header .eloura-nav-tools .bloom-hl__btn > .bloom-hl__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+}

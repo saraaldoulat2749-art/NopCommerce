@@ -1,0 +1,166 @@
+@using Nop.Core
+@using Nop.Core.Domain.Catalog
+@using Nop.Services.Catalog
+@using Nop.Services.Localization
+@using Nop.Services.Security
+@using Nop.Services.Stores
+@using Nop.Web.Factories
+
+@inject IStoreContext storeContext
+@inject IWorkContext workContext
+@inject IProductService productService
+@inject ICategoryService categoryService
+@inject ILocalizationService localizationService
+@inject IProductModelFactory productFactory
+@inject IAclService aclService
+@inject IStoreMappingService storeMappingService
+
+@{
+    Layout = "_ColumnsOne";
+    NopHtml.AppendPageCssClassParts("html-home-page");
+    var store = await storeContext.GetCurrentStoreAsync();
+    var language = await workContext.GetWorkingLanguageAsync();
+    var ar = language.UniqueSeoCode == "ar";
+    string L(string en, string arabic) => ar ? arabic : en;
+    NopHtml.AddTitleParts(store.Name);
+    var catalogMode = Context.Request.Query["elouraCatalog"].ToString();
+    var showCatalog = catalogMode == "all" || catalogMode == "recent";
+    if (showCatalog)
+    {
+        NopHtml.AppendCssFileParts("~/Themes/Bloom/Content/css/eloura-home.css");
+        NopHtml.AppendScriptParts(ResourceLocation.Footer, "~/Themes/Bloom/Content/js/eloura-catalog-filter.js");
+    }
+    else
+    {
+        NopHtml.AppendScriptParts(ResourceLocation.Footer, "~/Themes/Bloom/Content/js/eloura-boutique.js");
+    }
+}
+
+<div class="page home-page">
+    <div class="page-body @(showCatalog ? "eloura-home" : "eloura-boutique")">
+        @if (showCatalog)
+        {
+            var pageNumber = int.TryParse(Context.Request.Query["page"].ToString(), out var requestedPage) ? Math.Clamp(requestedPage, 0, 10000) : 0;
+            var searchName = Context.Request.Query["q"].ToString().Trim();
+            if (searchName.Length > 100)
+                searchName = searchName[..100];
+            var requestedCategory = int.TryParse(Context.Request.Query["categoryId"].ToString(), out var parsedCategory) ? parsedCategory : 0;
+            var color = Context.Request.Query["color"].ToString().Trim();
+            var sort = Context.Request.Query["sort"].ToString().Trim().ToLowerInvariant();
+            var minPrice = decimal.TryParse(Context.Request.Query["minPrice"].ToString(), out var parsedMin) ? parsedMin : (decimal?)null;
+            var maxPrice = decimal.TryParse(Context.Request.Query["maxPrice"].ToString(), out var parsedMax) ? parsedMax : (decimal?)null;
+            var availableOnly = !string.Equals(Context.Request.Query["availableOnly"].ToString(), "false", StringComparison.OrdinalIgnoreCase);
+            var filterCategories = new List<(int Id, string Name)>();
+            foreach (var category in await categoryService.GetAllCategoriesAsync(store.Id))
+            {
+                if (await aclService.AuthorizeAsync(category) && await storeMappingService.AuthorizeAsync(category))
+                    filterCategories.Add((category.Id, await localizationService.GetLocalizedAsync(category, c => c.Name)));
+            }
+            var categoryId = filterCategories.Any(c => c.Id == requestedCategory) ? requestedCategory : 0;
+            var catalog = await productService.SearchProductsAsync(
+                pageIndex: pageNumber, pageSize: 24, storeId: store.Id, visibleIndividuallyOnly: true,
+                categoryIds: categoryId > 0 ? new List<int> { categoryId } : null, keywords: searchName,
+                searchDescriptions: false, searchManufacturerPartNumber: false, searchSku: false,
+                searchProductTags: false, languageId: language.Id,
+                orderBy: catalogMode == "recent" ? ProductSortingEnum.CreatedOn : ProductSortingEnum.Position);
+            var visible = await catalog.WhereAwait(async p => await aclService.AuthorizeAsync(p) && await storeMappingService.AuthorizeAsync(p))
+                .Where(p => !availableOnly || productService.ProductIsAvailable(p)).ToListAsync();
+            var catalogModels = (await productFactory.PrepareProductOverviewModelsAsync(visible)).ToList();
+            var colorTerms = color switch
+            {
+                "green" => new[] { "green", "emerald", "jade", "aventurine", "أخضر", "زمرد", "يشم", "أفينتورين" },
+                "purple" => new[] { "purple", "amethyst", "purple", "بنفسجي", "جمشت" },
+                "blue" => new[] { "blue", "sapphire", "lapis", "turquoise", "أزرق", "ياقوت", "لازورد", "فيروز" },
+                "pink" => new[] { "pink", "rose quartz", "وردي", "كوارتز وردي" },
+                "red" => new[] { "red", "ruby", "garnet", "أحمر", "ياقوت أحمر", "عقيق" },
+                "yellow" => new[] { "yellow", "citrine", "topaz", "أصفر", "سترين", "توباز" },
+                "brown" => new[] { "brown", "tiger", "بني", "عين النمر" },
+                _ => Array.Empty<string>()
+            };
+            if (colorTerms.Length > 0)
+                catalogModels = catalogModels.Where(p => colorTerms.Any(term => p.Name.Contains(term, StringComparison.OrdinalIgnoreCase) || p.ShortDescription.Contains(term, StringComparison.OrdinalIgnoreCase))).ToList();
+            if (minPrice.HasValue)
+                catalogModels = catalogModels.Where(p => p.ProductPrice.PriceValue >= minPrice.Value).ToList();
+            if (maxPrice.HasValue)
+                catalogModels = catalogModels.Where(p => p.ProductPrice.PriceValue <= maxPrice.Value).ToList();
+            catalogModels = sort switch
+            {
+                "price-asc" => catalogModels.OrderBy(p => p.ProductPrice.PriceValue ?? decimal.MaxValue).ToList(),
+                "price-desc" => catalogModels.OrderByDescending(p => p.ProductPrice.PriceValue ?? 0).ToList(),
+                "name" => catalogModels.OrderBy(p => p.Name).ToList(),
+                _ => catalogModels
+            };
+            <section class="eloura-section eloura-products">
+                <div class="eloura-heading">
+                    <p class="eloura-eyebrow">Eloura</p>
+                    <h1>@(catalogMode == "recent" ? L("New Arrivals", "وصل حديثًا") : L("All Products", "كل المنتجات"))</h1>
+                </div>
+                <form class="eloura-catalog-filters" method="get" action="@Url.RouteUrl(NopRouteNames.General.HOMEPAGE)">
+                    <input type="hidden" name="elouraCatalog" value="@catalogMode" />
+                    <label><span>@L("Category", "الفئة")</span>
+                        <select name="categoryId">
+                            <option value="0" selected="@(categoryId == 0)">@L("All categories", "كل الفئات")</option>
+                            @foreach (var category in filterCategories)
+                            {
+                                <option value="@category.Id" selected="@(categoryId == category.Id)">@category.Name</option>
+                            }
+                        </select>
+                    </label>
+                    <label><span>@L("Product name", "اسم المنتج")</span>
+                        <input type="search" name="q" value="@searchName" maxlength="100" placeholder="@L("Search by name", "ابحث بالاسم")" />
+                    </label>
+                    <label><span>@L("Color", "اللون")</span>
+                        <select name="color">
+                            <option value="">@L("All colors", "كل الألوان")</option>
+                            <option value="green" selected="@(color == "green")">@L("Green", "أخضر")</option>
+                            <option value="purple" selected="@(color == "purple")">@L("Purple", "بنفسجي")</option>
+                            <option value="blue" selected="@(color == "blue")">@L("Blue", "أزرق")</option>
+                            <option value="pink" selected="@(color == "pink")">@L("Pink", "وردي")</option>
+                            <option value="red" selected="@(color == "red")">@L("Red", "أحمر")</option>
+                            <option value="yellow" selected="@(color == "yellow")">@L("Yellow", "أصفر")</option>
+                            <option value="brown" selected="@(color == "brown")">@L("Brown", "بني")</option>
+                        </select>
+                    </label>
+                    <label><span>@L("Price range", "نطاق السعر")</span>
+                        <span class="eloura-price-range"><input type="number" name="minPrice" value="@minPrice" min="0" step="1" placeholder="@L("Min", "من")" /><input type="number" name="maxPrice" value="@maxPrice" min="0" step="1" placeholder="@L("Max", "إلى")" /></span>
+                    </label>
+                    <label><span>@L("Sort", "الترتيب")</span>
+                        <select name="sort">
+                            <option value="">@L("Recommended", "المقترح")</option>
+                            <option value="price-asc" selected="@(sort == "price-asc")">@L("Price: low to high", "السعر من الأقل للأعلى")</option>
+                            <option value="price-desc" selected="@(sort == "price-desc")">@L("Price: high to low", "السعر من الأعلى للأقل")</option>
+                            <option value="name" selected="@(sort == "name")">@L("Name", "الاسم")</option>
+                        </select>
+                    </label>
+                    <label class="eloura-check-filter"><input type="checkbox" name="availableOnly" value="true" checked="@availableOnly" /> <span>@L("Available only", "المتاح فقط")</span></label>
+                    @if (categoryId > 0 || !string.IsNullOrEmpty(searchName) || !string.IsNullOrEmpty(color) || minPrice.HasValue || maxPrice.HasValue || !string.IsNullOrEmpty(sort) || !availableOnly)
+                    {
+                        <a class="eloura-catalog-filters__reset" href="@Url.RouteUrl(NopRouteNames.General.HOMEPAGE, new { elouraCatalog = catalogMode })">@L("Clear filters", "مسح الفلاتر")</a>
+                    }
+                </form>
+                <p class="eloura-catalog-empty" hidden="@catalogModels.Any()">@L("No products found.", "لم نجد منتجات.")</p>
+                <div class="eloura-product-grid">
+                    @foreach (var product in catalogModels)
+                    {
+                        @await Html.PartialAsync("_ElouraProduct", product)
+                    }
+                </div>
+                <nav class="eloura-pagination" aria-label="@L("Product pages", "صفحات المنتجات")">
+                    @if (pageNumber > 0)
+                    {
+                        <a class="eloura-text-link" href="@Url.RouteUrl(NopRouteNames.General.HOMEPAGE, new { elouraCatalog = catalogMode, categoryId, q = searchName, color, sort, minPrice, maxPrice, availableOnly, page = pageNumber - 1 })">@L("Previous", "السابق")</a>
+                    }
+                    @if (catalog.HasNextPage)
+                    {
+                        <a class="eloura-text-link" href="@Url.RouteUrl(NopRouteNames.General.HOMEPAGE, new { elouraCatalog = catalogMode, categoryId, q = searchName, color, sort, minPrice, maxPrice, availableOnly, page = pageNumber + 1 })">@L("Next", "التالي")</a>
+                    }
+                </nav>
+            </section>
+        }
+        else
+        {
+            @await Html.PartialAsync("_ElouraBoutiqueHome")
+            @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HomepageBottom })
+        }
+    </div>
+</div>

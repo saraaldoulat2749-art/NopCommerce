@@ -1,0 +1,57 @@
+.eloura-about-page {
+  --about-paper: #f7f4ee;
+  --about-blush: #eee4dc;
+  --about-line: #d9d1c1;
+  --about-green: #23362d;
+  --about-muted: #625f52;
+  background: var(--about-paper);
+}
+.eloura-about-page body,
+.eloura-about-page .master-wrapper-page,
+.eloura-about-page .master-wrapper-content { background: var(--about-paper); }
+.eloura-about { color: var(--about-green); }
+.eloura-about__inner { width: min(1380px, calc(100% - 2 * var(--eb-gutter, 7vw))); margin-inline: auto; padding-block: clamp(24px, 4vw, 58px) clamp(64px, 8vw, 110px); }
+.eloura-about h1,
+.eloura-about h2,
+.eloura-about h3 { color: var(--about-green); font-family: var(--bloom-font-heading, Georgia, serif); font-weight: 400; line-height: 1.12; margin: 0; text-transform: none; }
+.eloura-about-hero { position: relative; display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); min-height: clamp(440px, 48vw, 640px); background: var(--about-blush); border: 1px solid var(--about-line); border-radius: 24px; overflow: hidden; }
+.eloura-about-hero__copy { align-self: center; padding: clamp(32px, 6vw, 88px); }
+.eloura-about__eyebrow { margin: 0 0 18px; color: #806d4d; font: 600 .72rem/1.5 Arial, sans-serif; letter-spacing: .18em; text-transform: uppercase; }
+.eloura-about-hero h1 { max-width: 11ch; font-size: clamp(2.7rem, 5vw, 5rem); }
+.eloura-about-hero__intro { max-width: 42ch; margin: 22px 0 30px; color: var(--about-muted); font-size: clamp(1rem, 1.5vw, 1.2rem); line-height: 1.8; }
+.eloura-about__button { display: inline-flex; align-items: center; justify-content: center; gap: 18px; min-height: 50px; padding: 12px 20px; border: 1px solid var(--about-green); border-radius: 999px; background: var(--about-green); color: #fff9eb; text-decoration: none; transition: transform .2s, background .2s; }
+.eloura-about__button:hover { transform: translateY(-2px); background: #334a3d; color: white; }
+.eloura-about-hero__image { min-height: 100%; overflow: hidden; }
+.eloura-about-hero__image img,
+.eloura-about-story__image img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.eloura-about-hero__caption { position: absolute; inset-inline-start: 28px; bottom: 22px; color: #fff9eb; font-size: .78rem; letter-spacing: .08em; text-shadow: 0 1px 12px rgba(0,0,0,.55); }
+.eloura-about-intro { max-width: 850px; margin: clamp(72px, 10vw, 140px) auto; text-align: center; }
+.eloura-about-intro h2 { font-size: clamp(2rem, 4vw, 3.55rem); }
+.eloura-about-intro > p:last-child { max-width: 66ch; margin: 24px auto 0; color: var(--about-muted); font-size: 1.05rem; line-height: 1.85; }
+.eloura-about-story { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(28px, 6vw, 90px); }
+.eloura-about-story__image { height: clamp(340px, 42vw, 520px); overflow: hidden; border-radius: 20px; background: var(--about-blush); }
+.eloura-about-story__copy h2 { max-width: 13ch; font-size: clamp(2.2rem, 4vw, 4rem); }
+.eloura-about-story__copy > p:not(.eloura-about__eyebrow) { max-width: 48ch; margin: 22px 0 26px; color: var(--about-muted); line-height: 1.85; }
+.eloura-about__text-link { color: var(--about-green); font-weight: 600; text-decoration-color: #b49a66; text-underline-offset: 5px; }
+.eloura-about-values { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 4vw, 58px); margin-top: clamp(76px, 10vw, 132px); padding-block: 30px; border-block: 1px solid var(--about-line); }
+.eloura-about-values article { padding: 8px 0; }
+.eloura-about-values__number { display: block; margin-bottom: 20px; color: #9c8352; font: 600 .78rem Arial, sans-serif; letter-spacing: .14em; }
+.eloura-about-values h3 { font-size: clamp(1.45rem, 2.2vw, 2rem); }
+.eloura-about-values p { max-width: 36ch; margin: 12px 0 0; color: var(--about-muted); line-height: 1.75; }
+.eloura-about-cta { margin-top: clamp(70px, 9vw, 120px); padding: clamp(34px, 6vw, 76px) 24px; background: var(--about-blush); border: 1px solid var(--about-line); border-radius: 22px; text-align: center; }
+.eloura-about-cta h2 { margin-bottom: 24px; font-size: clamp(2rem, 4vw, 3.5rem); }
+.eloura-about a:focus-visible { outline: 2px solid #9c8352; outline-offset: 4px; }
+@media (max-width: 760px) {
+  .eloura-about__inner { width: calc(100% - 32px); }
+  .eloura-about-hero, .eloura-about-story { grid-template-columns: 1fr; }
+  .eloura-about-hero__copy { padding: 36px 26px 28px; }
+  .eloura-about-hero__image { min-height: 0; aspect-ratio: 1.15; }
+  .eloura-about-hero__caption { bottom: auto; top: 54%; }
+  .eloura-about-story__image { height: auto; aspect-ratio: 1.15; }
+  .eloura-about-story__copy { padding: 0 4px; }
+  .eloura-about-values { grid-template-columns: 1fr; gap: 12px; }
+  .eloura-about-values article + article { border-top: 1px solid var(--about-line); padding-top: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .eloura-about *, .eloura-about *::before, .eloura-about *::after { transition-duration: .01ms !important; }
+}

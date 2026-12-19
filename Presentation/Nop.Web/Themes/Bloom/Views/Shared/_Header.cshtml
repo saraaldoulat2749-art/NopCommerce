@@ -1,0 +1,38 @@
+@using Nop.Core
+@inject IWorkContext workContext
+@{
+    var ar = (await workContext.GetWorkingLanguageAsync()).UniqueSeoCode == "ar";
+}
+<header class="header eloura-header">
+    <div class="eloura-home-announcement">
+        <span>✦ @(ar ? "متجر إلورا للأحجار الكريمة" : "Eloura gemstone boutique")</span>
+        <a href="@Url.RouteUrl(NopRouteNames.General.CONTACT_US)">@(ar ? "تواصل مع خدمة العملاء" : "Contact customer care")</a>
+    </div>
+    <a class="skip" href="#main">@T("Header.SkipNavigation.Text")</a>
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HeaderBefore })
+    <div class="header-upper header-lower bloom-mainbar">
+        <div class="bloom-mainbar__inner eloura-nav-shell">
+            <button type="button" class="bloom-menu-button" aria-controls="bloom-drawer" aria-expanded="false">
+                <span class="bloom-icon bloom-icon--menu" aria-hidden="true"></span><span class="bloom-sr">@T("Menu")</span>
+            </button>
+            <div class="header-logo">@await Component.InvokeAsync(typeof(LogoViewComponent))</div>
+            <div class="eloura-home-search search-box store-search-box" role="search">@await Component.InvokeAsync(typeof(SearchBoxViewComponent))</div>
+            <div class="eloura-desktop-nav">@await Component.InvokeAsync(typeof(MainMenuViewComponent))</div>
+            <div class="header-links-wrapper eloura-nav-tools">
+                <div class="bloom-topbar eloura-nav-selectors">
+                    <div class="header-selectors-wrapper">
+                        @await Component.InvokeAsync(typeof(TaxTypeSelectorViewComponent))
+                        @await Component.InvokeAsync(typeof(CurrencySelectorViewComponent))
+                        @await Component.InvokeAsync(typeof(LanguageSelectorViewComponent))
+                        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HeaderSelectors })
+                    </div>
+                </div>
+                @await Component.InvokeAsync(typeof(HeaderLinksViewComponent))
+                @await Component.InvokeAsync(typeof(FlyoutShoppingCartViewComponent))
+            </div>
+        </div>
+    </div>
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = "bloom_header_topbar" })
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HeaderMiddle })
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HeaderAfter })
+</header>

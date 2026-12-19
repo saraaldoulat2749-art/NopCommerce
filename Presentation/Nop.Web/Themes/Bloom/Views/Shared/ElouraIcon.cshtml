@@ -1,0 +1,30 @@
+@model string
+<svg class="eloura-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+    @switch (Model)
+    {
+        case "diamond":
+            <path d="M4 17 13 6h22l9 11-20 25L4 17Zm0 0h40M13 6l6 11 5 25 5-25 6-11M19 17l5-11 5 11" />
+            break;
+        case "gift":
+            <path d="M6 19h36v8H6zM10 27v16h28V27M21 19v24m6-24v24M24 19c-15 0-15-13-8-13 5 0 8 8 8 13Zm0 0c15 0 15-13 8-13-5 0-8 8-8 13Z" />
+            break;
+        case "cart":
+            <path d="M3 5h6l5 27h24l5-20H11M15 27h24" /><circle cx="18" cy="40" r="3"/><circle cx="36" cy="40" r="3"/>
+            break;
+        case "headset":
+            <path d="M7 27v-5a17 17 0 0 1 34 0v5M7 25h5v13H8a4 4 0 0 1-4-4v-5a4 4 0 0 1 3-4Zm34 0h-5v13h4a4 4 0 0 0 4-4v-5a4 4 0 0 0-3-4ZM39 38c-1 5-6 7-12 7"/><circle cx="24" cy="45" r="2"/>
+            break;
+        case "instagram":
+            <rect x="7" y="7" width="34" height="34" rx="10"/><circle cx="24" cy="24" r="8"/><path d="M34 14h.1" stroke-width="4"/>
+            break;
+        case "facebook":
+            <path d="M28 43V27h6l1-7h-7v-4c0-3 1-4 5-4h3V6c-2-1-5-1-8-1-7 0-11 4-11 11v4h-5v7h5v16" />
+            break;
+        case "tiktok":
+            <path d="M27 6v26a8 8 0 1 1-8-8h2v7h-2a2 2 0 1 0 2 2V6h6c1 7 5 10 13 11v7c-6 0-10-2-13-5" />
+            break;
+        case "youtube":
+            <rect x="4" y="10" width="40" height="28" rx="8"/><path d="m20 17 12 7-12 7z"/>
+            break;
+    }
+</svg>

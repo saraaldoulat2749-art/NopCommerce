@@ -1,0 +1,6 @@
+@model ProductOverviewModel
+@using Microsoft.AspNetCore.Mvc.ViewFeatures
+
+<div class="eloura-product">
+    @await Html.PartialAsync("_ProductBox", Model, new ViewDataDictionary(ViewData) { ["ElouraShowDetails"] = true })
+</div>

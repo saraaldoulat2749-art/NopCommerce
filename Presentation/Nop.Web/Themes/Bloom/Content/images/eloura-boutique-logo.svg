@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -12 268 158" role="img" aria-labelledby="title">
+  <title id="title">Eloura</title>
+  <g fill="none" stroke="#9a8050" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M88 48a27 27 0 1 1 44 0M99 49l-4-15 15-16 15 16-4 15-11 8-11-8Zm-4-15h30m-30 0 15 23 15-23m-15-16-7 16 7 23 7-23-7-16"/>
+  </g>
+  <text x="110" y="94" text-anchor="middle" textLength="190" lengthAdjust="spacingAndGlyphs" font-family="Georgia, 'Times New Roman', serif" font-size="43" letter-spacing="5" fill="#24372d">ELOURA</text>
+  <text x="110" y="114" text-anchor="middle" textLength="150" lengthAdjust="spacingAndGlyphs" font-family="Arial, sans-serif" font-size="9" letter-spacing="2" fill="#796742">GEMSTONE BOUTIQUE</text>
+</svg>

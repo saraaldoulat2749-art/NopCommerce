@@ -1,0 +1,135 @@
+@model Nop.Web.Models.Topics.TopicModel
+@using Nop.Core.Domain.Seo
+@using Nop.Core.Domain.Topics
+@using Nop.Services.Helpers
+@using Nop.Services.Localization
+@using Nop.Core
+
+@inject IWebHelper webHelper
+@inject SeoSettings seoSettings
+@inject IWorkContext workContext
+
+@{
+    var isAbout = string.Equals(Model.SystemName, "AboutUs", StringComparison.OrdinalIgnoreCase);
+    var isPopup = ViewBag.IsPopup ?? false;
+    var ar = (await workContext.GetWorkingLanguageAsync()).UniqueSeoCode == "ar";
+    string L(string en, string arabic) => ar ? arabic : en;
+
+    if (!isPopup)
+        Layout = "_ColumnsOne";
+
+    if (!Model.IsPasswordProtected)
+    {
+        NopHtml.AddTitleParts(isAbout ? L("Our Story | Eloura", "قصتنا | إلورا") : (!string.IsNullOrEmpty(Model.MetaTitle) ? Model.MetaTitle : Model.Title));
+        NopHtml.AddMetaDescriptionParts(isAbout
+            ? L("Discover Eloura, a boutique collection inspired by the natural beauty and character of gemstones.", "اكتشفي إلورا، مجموعة مختارة تستلهم جمال الأحجار الكريمة الطبيعي وتفرّدها.")
+            : Model.MetaDescription);
+        if (!isAbout)
+            NopHtml.AddMetaKeywordParts(Model.MetaKeywords);
+    }
+
+    if (seoSettings.CanonicalUrlsEnabled)
+    {
+        var topicUrl = (await NopUrl.RouteGenericUrlAsync<Topic>(new { SeName = Model.SeName }, webHelper.GetCurrentRequestProtocol())).ToLowerInvariant();
+        NopHtml.AddCanonicalUrlParts(topicUrl, seoSettings.QueryStringInCanonicalUrlsEnabled);
+    }
+
+    NopHtml.AppendPageCssClassParts(isAbout ? "html-topic-page eloura-about-page" : "html-topic-page");
+    if (isAbout)
+        NopHtml.AppendCssFileParts("~/Themes/Bloom/Content/css/eloura-about.css");
+}
+
+@if (Model.IsPasswordProtected)
+{
+    <script asp-location="Footer">
+        $(function() {
+            $('#button-password').on('click', function () {
+                var postData = { id: $("#topic-@Model.Id").val(), password: $('#password').val() };
+                addAntiForgeryToken(postData);
+                $.ajax({
+                    cache: false, type: "POST", url: "@Url.RouteUrl(NopRouteNames.Ajax.TOPIC_AUTHENTICATE)",
+                    data: postData, dataType: "json",
+                    success: function (data) {
+                        if (data.Authenticated) {
+                            $('#ph-topic #ph-title h1').html(data.Title);
+                            $('#ph-topic .page-body').html(data.Body);
+                            $('#ph-password').hide(); $('#ph-topic').show();
+                            $.validator.unobtrusive.parse('#ph-topic');
+                        } else {
+                            $('#password-error').text(data.Error).fadeIn("slow");
+                            $('#ph-password #password').select().focus();
+                        }
+                    }
+                });
+                return false;
+            });
+            $('#ph-topic').hide(); $('#ph-password #password').select().focus();
+        });
+    </script>
+    <div class="topic-password" id="ph-password">
+        <form asp-route="@NopRouteNames.Ajax.TOPIC_AUTHENTICATE" method="post" autocomplete="off">
+            <input asp-for="Id" id="topic-@Model.Id" type="hidden" />
+            <label for="password" class="enter-password-title">@T("Topic.EnterPassword")</label>
+            <div class="enter-password-form">
+                <input name="password" id="password" type="password" />
+                <button type="submit" id="button-password" class="button-1 topic-password-button">@T("Topic.Button")</button>
+            </div>
+            <div class="password-error" id="password-error" style="display: none;"></div>
+        </form>
+    </div>
+}
+
+<div class="page topic-page @(isAbout ? "eloura-about" : "")" id="ph-topic">
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.CustomerTopicDetailsTop, additionalData = Model })
+    @if (isAbout)
+    {
+        var shopUrl = Url.RouteUrl(NopRouteNames.General.HOMEPAGE, new { elouraCatalog = "all" });
+        var asset = Url.Content("~/Themes/Bloom/Content/images/eloura/");
+        <main class="eloura-about__inner">
+            <section class="eloura-about-hero" aria-labelledby="eloura-about-title">
+                <div class="eloura-about-hero__copy">
+                    <p class="eloura-about__eyebrow">@L("Our story", "قصتنا")</p>
+                    <h1 id="eloura-about-title">@L("The beauty behind every stone", "الجمال وراء كل حجر")</h1>
+                    <p class="eloura-about-hero__intro">@L("Eloura brings together the natural character of gemstones and thoughtful design, creating pieces to treasure and share.", "تجمع إلورا بين طابع الأحجار الطبيعي والتصميم المدروس، لتقدم قطعًا نعتز بها ونهديها لمن نحب.")</p>
+                    <a class="eloura-about__button" href="@shopUrl">@L("Explore the collection", "اكتشفي المجموعة") <span aria-hidden="true">↗</span></a>
+                </div>
+                <div class="eloura-about-hero__image"><img src="@(asset + "story.webp")" alt="@(ar ? "حجر لابرادوريت يعكس ألوانًا زرقاء لامعة" : "A labradorite gemstone reflecting vivid blue light")" fetchpriority="high" /></div>
+                <span class="eloura-about-hero__caption">@L("Inspired by nature · Chosen with care", "من وحي الطبيعة · مختارة بعناية")</span>
+            </section>
+
+            <section class="eloura-about-intro" aria-labelledby="eloura-about-intro-title">
+                <p class="eloura-about__eyebrow">@L("A little more about Eloura", "المزيد عن إلورا")</p>
+                <h2 id="eloura-about-intro-title">@L("Every stone has its own story. We help you find the one that feels like yours.", "لكل حجر حكايته، ونساعدكِ في العثور على القطعة الأقرب إلى حكايتكِ.")</h2>
+                <p>@L("From gemstone jewelry and natural stones to decor, beauty tools, and distinctive accessories, our collection is made for everyday moments and meaningful gifts.", "من مجوهرات الأحجار الكريمة والأحجار الطبيعية إلى الديكور وأدوات الجمال والإكسسوارات المميزة، صممنا مجموعتنا للحظات اليومية والهدايا التي تحمل معنى.")</p>
+            </section>
+
+            <section class="eloura-about-story" aria-labelledby="eloura-about-values-title">
+                <div class="eloura-about-story__image"><img src="@(asset + "stones.webp")" alt="@(ar ? "تشكيلة من الأحجار الطبيعية" : "A selection of natural gemstones")" loading="lazy" /></div>
+                <div class="eloura-about-story__copy">
+                    <p class="eloura-about__eyebrow">@L("What guides us", "ما يلهمنا")</p>
+                    <h2 id="eloura-about-values-title">@L("Nature, detail, and the joy of giving", "الطبيعة، التفاصيل، ومتعة الإهداء")</h2>
+                    <p>@L("We believe the best pieces feel personal. That is why we bring together expressive stones, considered details, and designs that are easy to wear, display, or give.", "نؤمن أن أجمل القطع هي التي تشبه أصحابها. لذلك نجمع الأحجار ذات الطابع الخاص مع تفاصيل مدروسة وتصاميم يسهل ارتداؤها أو عرضها أو تقديمها هدية.")</p>
+                    <a class="eloura-about__text-link" href="@shopUrl">@L("Find your favorite", "اختاري قطعتكِ المفضلة") <span aria-hidden="true">↗</span></a>
+                </div>
+            </section>
+
+            <section class="eloura-about-values" aria-label="@L("Our values", "قيمنا")">
+                <article><span class="eloura-about-values__number">01</span><h3>@L("Natural character", "طابع طبيعي")</h3><p>@L("We celebrate the individual color, pattern, and feel of every gemstone.", "نحتفي بلون كل حجر ونقشته وملمسه الذي يميّزه.")</p></article>
+                <article><span class="eloura-about-values__number">02</span><h3>@L("Thoughtful selection", "اختيار مدروس")</h3><p>@L("We bring together pieces chosen for their beauty, detail, and versatility.", "نختار قطعًا تجمع الجمال والتفاصيل وسهولة التنسيق.")</p></article>
+                <article><span class="eloura-about-values__number">03</span><h3>@L("Made to be shared", "صُنعت لتُهدى")</h3><p>@L("From a small personal treasure to a memorable gift, every piece can mark a moment.", "من قطعة صغيرة لنفسكِ إلى هدية لا تُنسى، لكل قطعة لحظتها.")</p></article>
+            </section>
+
+            <section class="eloura-about-cta">
+                <p class="eloura-about__eyebrow">@L("Your Eloura moment", "لحظتكِ مع إلورا")</p>
+                <h2>@L("Find a piece that feels like you", "اكتشفي قطعة تشبهكِ")</h2>
+                <a class="eloura-about__button" href="@shopUrl">@L("Shop Eloura", "تسوقي من إلورا") <span aria-hidden="true">↗</span></a>
+            </section>
+        </main>
+    }
+    else
+    {
+        <div class="page-title" id="ph-title"><h1>@Model.Title</h1></div>
+        <div class="page-body">@Html.Raw(Model.Body)</div>
+    }
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.CustomerTopicDetailsBottom, additionalData = Model })
+</div>

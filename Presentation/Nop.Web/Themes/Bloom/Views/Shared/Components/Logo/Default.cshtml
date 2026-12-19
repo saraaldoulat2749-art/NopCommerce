@@ -1,0 +1,14 @@
+@model LogoModel
+
+<a href="@Url.RouteUrl(NopRouteNames.General.HOMEPAGE)" class="eloura-logo-link">
+    @if (string.Equals(Model.StoreName, "Eloura", StringComparison.OrdinalIgnoreCase) &&
+         Model.LogoPath?.EndsWith("/Themes/Bloom/Content/images/logo.png", StringComparison.OrdinalIgnoreCase) == true)
+    {
+        <img class="eloura-brand-logo" src="@Url.Content("~/Themes/Bloom/Content/images/eloura-boutique-logo.svg?v=2")"
+             alt="@Model.StoreName" width="280" height="180" />
+    }
+    else
+    {
+        <img alt="@Model.StoreName" src="@Model.LogoPath" />
+    }
+</a>

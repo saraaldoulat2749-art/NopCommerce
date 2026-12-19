@@ -1,0 +1,377 @@
+@using Nop.Core
+@using Nop.Core.Domain.Catalog
+@using Nop.Services.Catalog
+@using Nop.Services.Localization
+@using Nop.Services.Media
+@using Nop.Services.Orders
+@using Nop.Services.Security
+@using Nop.Services.Stores
+@using Nop.Web.Factories
+
+@inject IStoreContext storeContext
+@inject IWorkContext workContext
+@inject IProductService productService
+@inject ICategoryService categoryService
+@inject IProductReviewService reviewService
+@inject IOrderReportService orderReportService
+@inject IPictureService pictureService
+@inject IProductModelFactory productFactory
+@inject ILocalizationService localizationService
+@inject IAclService aclService
+@inject IStoreMappingService storeMappingService
+
+@{
+    var store = await storeContext.GetCurrentStoreAsync();
+    var ar = (await workContext.GetWorkingLanguageAsync()).UniqueSeoCode == "ar";
+    string L(string en, string arabic) => ar ? arabic : en;
+    var shopUrl = Url.RouteUrl(NopRouteNames.General.HOMEPAGE, new { elouraCatalog = "all" });
+    var recentUrl = Url.RouteUrl(NopRouteNames.General.HOMEPAGE, new { elouraCatalog = "recent" });
+    var asset = Url.Content("~/Themes/Bloom/Content/images/eloura/");
+    var categories = new List<(string Name, string Url, string Image, string SourceName, string Description)>();
+    foreach (var category in (await categoryService.GetAllCategoriesAsync(store.Id)).Where(c => c.ParentCategoryId == 0))
+    {
+        if (!await aclService.AuthorizeAsync(category) || !await storeMappingService.AuthorizeAsync(category))
+            continue;
+
+        var name = await localizationService.GetLocalizedAsync(category, c => c.Name);
+        var categoryDescription = PlainText(await localizationService.GetLocalizedAsync(category, c => c.Description));
+        var label = $"{category.Name} {name}";
+        var url = await NopUrl.RouteGenericUrlAsync<Category>(category);
+        var image = category.PictureId > 0 ? await pictureService.GetPictureUrlAsync(category.PictureId, showDefaultPicture: false) : null;
+        var heroCover = label.Contains("decor", StringComparison.OrdinalIgnoreCase) || label.Contains("ديكور") ? "hero-decor.png" :
+            label.Contains("jewel", StringComparison.OrdinalIgnoreCase) || label.Contains("ring", StringComparison.OrdinalIgnoreCase) || label.Contains("مجوهرات") || label.Contains("خاتم") ? "hero-jewelry.png" :
+            label.Contains("beauty", StringComparison.OrdinalIgnoreCase) || label.Contains("gua sha", StringComparison.OrdinalIgnoreCase) || label.Contains("العناية") || label.Contains("الجمال") || label.Contains("التجميل") ? "hero-beauty.png" :
+            label.Contains("accessor", StringComparison.OrdinalIgnoreCase) || label.Contains("إكسسوارات") || label.Contains("اكسسوارات") ? "hero-accessories.png" : null;
+        if (heroCover != null)
+            image = asset + heroCover;
+        if (string.IsNullOrWhiteSpace(image))
+        {
+            var cover = label.Contains("jewel", StringComparison.OrdinalIgnoreCase) || label.Contains("مجوهرات") ? "jewelry.webp" :
+                label.Contains("decor", StringComparison.OrdinalIgnoreCase) || label.Contains("ديكور") ? "decor.webp" :
+                label.Contains("beauty", StringComparison.OrdinalIgnoreCase) || label.Contains("العناية") ? "beauty.webp" :
+                label.Contains("accessor", StringComparison.OrdinalIgnoreCase) || label.Contains("إكسسوارات") ? "accessories.webp" : null;
+            if (cover != null)
+                image = asset + cover;
+        }
+        if (string.IsNullOrWhiteSpace(image))
+        {
+            var products = await productService.SearchProductsAsync(pageSize: 8, storeId: store.Id,
+                categoryIds: new List<int> { category.Id }, visibleIndividuallyOnly: true);
+            var product = products.FirstOrDefault(p => productService.ProductIsAvailable(p));
+            if (product != null)
+            {
+                var picture = (await productService.GetProductPicturesByProductIdAsync(product.Id)).FirstOrDefault();
+                if (picture != null)
+                    image = await pictureService.GetPictureUrlAsync(picture.PictureId, showDefaultPicture: false);
+            }
+        }
+        if (string.IsNullOrWhiteSpace(categoryDescription))
+            categoryDescription = string.Format(L("Explore our curated selection of {0}, chosen for quality and natural beauty.", "اكتشفي تشكيلتنا المختارة من {0} بتفاصيل تجمع الجودة وجمال الأحجار."), name);
+        categories.Add((name, url, image, category.Name, categoryDescription));
+    }
+    var jewelryUrl = categories.FirstOrDefault(c => c.SourceName.Contains("jewel", StringComparison.OrdinalIgnoreCase) || c.Name.Contains("مجوهرات")).Url ?? shopUrl;
+    var giftUrl = categories.FirstOrDefault(c => c.SourceName.Contains("accessor", StringComparison.OrdinalIgnoreCase) || c.Name.Contains("إكسسوارات")).Url ?? shopUrl;
+
+    var signatureCollections = new List<(string Name, string Url, string Image)>();
+    foreach (var cover in new[]
+    {
+        (Terms: new[] { "jewel", "مجوهرات" }, Image: "hero-jewelry.png"),
+        (Terms: new[] { "decor", "ديكور" }, Image: "hero-decor.png"),
+        (Terms: new[] { "beauty", "الجمال", "العناية", "التجميل" }, Image: "hero-beauty.png"),
+        (Terms: new[] { "accessor", "إكسسوارات", "اكسسوارات" }, Image: "hero-accessories.png")
+    })
+    {
+        var category = categories.FirstOrDefault(c => cover.Terms.Any(term =>
+            $"{c.SourceName} {c.Name}".Contains(term, StringComparison.OrdinalIgnoreCase)));
+        if (!string.IsNullOrWhiteSpace(category.Url))
+            signatureCollections.Add((category.Name, category.Url, asset + cover.Image));
+    }
+
+    string PlainText(string value)
+    {
+        value = System.Net.WebUtility.HtmlDecode(System.Text.RegularExpressions.Regex.Replace(value ?? string.Empty, "<[^>]+>", " "));
+        value = System.Text.RegularExpressions.Regex.Replace(value, @"\s+", " ").Trim();
+        return value.Length > 220 ? value[..217].TrimEnd() + "…" : value;
+    }
+
+    string StorePictureUrl(string imageUrl)
+    {
+        if (Uri.TryCreate(imageUrl, UriKind.Absolute, out var uri) && uri.IsLoopback &&
+            uri.AbsolutePath.StartsWith(Url.Content("~/images/thumbs/"), StringComparison.OrdinalIgnoreCase))
+            return uri.PathAndQuery;
+
+        return imageUrl;
+    }
+
+    async Task<List<ProductOverviewModel>> Prepare(IEnumerable<Product> products)
+    {
+        var visible = await products.WhereAwait(async p => p.Published && !p.Deleted && p.VisibleIndividually &&
+                await aclService.AuthorizeAsync(p) && await storeMappingService.AuthorizeAsync(p))
+            .Where(p => productService.ProductIsAvailable(p)).ToListAsync();
+        return (await productFactory.PrepareProductOverviewModelsAsync(visible)).ToList();
+    }
+
+    var recent = await productService.SearchProductsAsync(pageSize: 5, storeId: store.Id,
+        visibleIndividuallyOnly: true, orderBy: ProductSortingEnum.CreatedOn);
+    var recentModels = await Prepare(recent);
+    var report = await orderReportService.BestSellersReportAsync(storeId: store.Id, pageSize: 12);
+    var bestProducts = await productService.GetProductsByIdsAsync(report.Select(r => r.ProductId).ToArray());
+    var bestById = bestProducts.ToDictionary(p => p.Id);
+    var bestModels = await Prepare(report.Where(r => bestById.ContainsKey(r.ProductId)).Select(r => bestById[r.ProductId]).Take(5));
+    var hasBestsellers = bestModels.Count > 0;
+    if (!hasBestsellers)
+    {
+        var picks = await productService.SearchProductsAsync(pageSize: 15, storeId: store.Id, visibleIndividuallyOnly: true);
+        var recentIds = recentModels.Select(p => p.Id).ToHashSet();
+        var alternatives = picks.Where(p => !recentIds.Contains(p.Id)).Concat(picks.Where(p => recentIds.Contains(p.Id)));
+        bestModels = await Prepare(alternatives.Take(5));
+    }
+
+    var heroSlides = categories
+        .Where(category => !string.IsNullOrWhiteSpace(category.Image))
+        .OrderBy(category =>
+        {
+            var label = $"{category.SourceName} {category.Name}";
+            return label.Contains("decor", StringComparison.OrdinalIgnoreCase) || label.Contains("ديكور") ? 0 :
+                label.Contains("jewel", StringComparison.OrdinalIgnoreCase) || label.Contains("ring", StringComparison.OrdinalIgnoreCase) || label.Contains("مجوهرات") || label.Contains("خاتم") ? 1 :
+                label.Contains("beauty", StringComparison.OrdinalIgnoreCase) || label.Contains("العناية") || label.Contains("الجمال") || label.Contains("التجميل") ? 2 :
+                label.Contains("accessor", StringComparison.OrdinalIgnoreCase) || label.Contains("إكسسوارات") || label.Contains("اكسسوارات") ? 3 : 4;
+        })
+        .Select(category => new
+        {
+            category.Name,
+            category.Url,
+            Image = StorePictureUrl(category.Image),
+            category.Description
+        })
+        .ToList();
+
+    string HeroCategoryUrl(params string[] terms)
+    {
+        return categories.Where(category => terms.Any(term =>
+                $"{category.SourceName} {category.Name}".Contains(term, StringComparison.OrdinalIgnoreCase)))
+            .Select(category => category.Url).FirstOrDefault() ?? shopUrl;
+    }
+
+    heroSlides.Add(new
+    {
+        Name = L("Aquamarine Earrings", "أقراط الأكوامارين"),
+        Url = HeroCategoryUrl("jewel", "مجوهرات"),
+        Image = asset + "hero-aquamarine-earrings.png",
+        Description = L("Discover the soft blue sparkle of aquamarine in elegant drop earrings.", "اكتشفي بريق الأكوامارين الأزرق الهادئ في أقراط متدلية أنيقة.")
+    });
+    heroSlides.Add(new
+    {
+        Name = L("Rose Quartz Crystal Tree", "شجرة الكوارتز الوردي"),
+        Url = HeroCategoryUrl("decor", "ديكور"),
+        Image = asset + "hero-rose-quartz-tree.png",
+        Description = L("A delicate rose quartz tree brings a soft natural accent to your space.", "شجرة من الكوارتز الوردي تضيف لمسة طبيعية ناعمة إلى ديكورك.")
+    });
+    heroSlides.Add(new
+    {
+        Name = L("Pyrite Display Cluster", "قطعة البيريت الطبيعية"),
+        Url = HeroCategoryUrl("natural gemstone", "natural stone", "أحجار طبيعية", "الأحجار الطبيعية", "الأحجار الكريمة"),
+        Image = asset + "hero-pyrite.png",
+        Description = L("Explore the metallic golden facets of this natural pyrite specimen.", "تأملي الوجوه الذهبية اللامعة لهذه القطعة الطبيعية من البيريت.")
+    });
+
+    ProductReview review = null;
+    foreach (var candidate in await reviewService.GetAllProductReviewsAsync(approved: true, storeId: store.Id, pageSize: 10))
+    {
+        var product = await productService.GetProductByIdAsync(candidate.ProductId);
+        if (product != null && product.Published && !product.Deleted && product.VisibleIndividually && productService.ProductIsAvailable(product) &&
+            await aclService.AuthorizeAsync(product) && await storeMappingService.AuthorizeAsync(product))
+        {
+            review = candidate;
+            break;
+        }
+    }
+}
+
+<section class="eloura-boutique-hero" data-hero-carousel aria-label="@L("Featured categories", "تصنيفات مختارة")" tabindex="@(heroSlides.Count > 1 ? "0" : null)">
+    @if (heroSlides.Count > 0)
+    {
+        <div class="eloura-boutique-hero__slides">
+            @for (var index = 0; index < heroSlides.Count; index++)
+            {
+                var category = heroSlides[index];
+                var framedImage = category.Image.EndsWith("hero-jewelry.png", StringComparison.OrdinalIgnoreCase) ||
+                    category.Image.EndsWith("hero-aquamarine-earrings.png", StringComparison.OrdinalIgnoreCase);
+                <article class="eloura-boutique-hero__slide @(index == 0 ? "is-active" : string.Empty)" data-hero-slide aria-hidden="@(index == 0 ? "false" : "true")" hidden="@(index > 0)">
+                    <div class="eloura-boutique-hero__image @(framedImage ? "eloura-boutique-hero__image--framed" : string.Empty)">
+                        <img src="@category.Image" alt="@category.Name" loading="@(index == 0 ? "eager" : "lazy")" />
+                    </div>
+                    <div class="eloura-boutique-hero__content">
+                        <p class="eloura-boutique-kicker">@L("Explore the collection", "اكتشفي المجموعة")</p>
+                        <h1 id="@(index == 0 ? "eloura-boutique-title" : $"eloura-boutique-title-{index}")">@category.Name</h1>
+                        <span class="eloura-boutique-hero__ornament" aria-hidden="true">✦ ─── ✦</span>
+                        <p>@category.Description</p>
+                        <div class="eloura-boutique-hero__actions">
+                            <a class="eloura-boutique-button" href="@category.Url">@L("Shop this category", "تسوقي هذا التصنيف") <span aria-hidden="true">↗</span></a>
+                            <button type="button" class="eloura-tour-trigger" data-tour-open>@L("Watch showroom", "شاهدي المعرض")</button>
+                        </div>
+                    </div>
+                </article>
+            }
+        </div>
+        @if (heroSlides.Count > 1)
+        {
+            <div class="eloura-boutique-hero__previews" data-hero-previews aria-label="@L("More featured products", "منتجات مختارة أخرى")">
+                @for (var index = 0; index < 3; index++)
+                {
+                    <button type="button" class="eloura-boutique-hero__preview" data-hero-preview hidden>
+                        <img src="" alt="" loading="lazy" />
+                        <span></span>
+                    </button>
+                }
+            </div>
+            <div class="eloura-boutique-hero__controls">
+                <span class="eloura-boutique-hero__scroll-hint" aria-hidden="true">@L("Scroll to explore", "مرّري للتنقل")</span>
+                <span class="eloura-boutique-hero__swipe-hint" aria-hidden="true">@L("Swipe to explore", "اسحبي للتنقل")</span>
+                <span class="eloura-boutique-hero__count" data-hero-count aria-live="polite">01 / @heroSlides.Count.ToString("00")</span>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="eloura-boutique-hero__slides">
+            <article class="eloura-boutique-hero__slide is-active">
+                <div class="eloura-boutique-hero__content">
+                    <p class="eloura-boutique-kicker">Eloura</p>
+                    <h1>@L("Timeless Beauty, Crafted for You", "جمال خالد، صُمم لكِ")</h1>
+                    <p>@L("Discover elegant gemstone jewelry and distinctive pieces for every moment.", "اكتشفي مجوهرات الأحجار الكريمة وقطعًا مميزة لكل لحظة.")</p>
+                    <div class="eloura-boutique-hero__actions"><a class="eloura-boutique-button" href="@shopUrl">@L("Explore the collection", "اكتشفي المجموعة") <span aria-hidden="true">↗</span></a></div>
+                </div>
+            </article>
+        </div>
+    }
+</section>
+
+<section class="eloura-boutique-promises" aria-label="@L("Explore Eloura", "اكتشفي إلورا")">
+    @foreach (var item in new[] {
+        (Icon: "diamond", Label: L("Natural Gemstones", "أحجار طبيعية"), Detail: L("Discover the stones", "اكتشفي الأحجار")),
+        (Icon: "gift", Label: L("Thoughtful Gifts", "هدايا مميزة"), Detail: L("Ideas for every occasion", "لكل مناسبة")),
+        (Icon: "cart", Label: L("Easy Shopping", "تسوق سهل"), Detail: L("Browse the collection", "تصفحي المجموعة")),
+        (Icon: "headset", Label: L("Customer Support", "دعم العملاء"), Detail: L("We're here to help", "نحن هنا للمساعدة")) })
+    {
+        <div class="eloura-boutique-promise">
+            @await Html.PartialAsync("ElouraIcon", item.Icon)
+            <div><strong>@item.Label</strong><span>@item.Detail</span></div>
+        </div>
+    }
+</section>
+
+<div class="eloura-boutique-content">
+    @if (recentModels.Count > 0)
+    {
+        <section class="eloura-boutique-section" aria-labelledby="eloura-new-title">
+            <div class="eloura-boutique-heading">
+                <div><h2 id="eloura-new-title">@L("New Arrivals", "وصل حديثًا")</h2><p>@L("Discover our latest pieces", "اكتشفي أحدث القطع")</p></div>
+                <a href="@recentUrl">@L("View all", "عرض الكل") <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="eloura-boutique-products">
+                @foreach (var product in recentModels) { @await Html.PartialAsync("_ElouraProduct", product) }
+            </div>
+        </section>
+    }
+
+    @if (signatureCollections.Count > 0)
+    {
+        <section class="eloura-boutique-section" id="eloura-categories" aria-labelledby="eloura-category-title">
+            <div class="eloura-boutique-heading">
+                <div><h2 id="eloura-category-title">@L("Signature Collections", "مجموعات إلورا")</h2><p>@L("Explore Eloura's categories", "اكتشفي أقسام إلورا")</p></div>
+                <a href="@shopUrl">@L("Explore all", "اكتشفي الكل") <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="eloura-boutique-categories">
+                @foreach (var category in signatureCollections)
+                {
+                    <a class="eloura-boutique-category" href="@category.Url">
+                        <img src="@category.Image" alt="" loading="lazy" />
+                        <span>@category.Name <small aria-hidden="true">↗</small></span>
+                    </a>
+                }
+            </div>
+        </section>
+    }
+
+    @if (bestModels.Count > 0)
+    {
+        <section class="eloura-boutique-section" aria-labelledby="eloura-picks-title">
+            <div class="eloura-boutique-heading">
+                <div><h2 id="eloura-picks-title">@(hasBestsellers ? L("Best Sellers", "الأكثر مبيعًا") : L("Featured Pieces", "قطع مختارة"))</h2>
+                    <p>@(hasBestsellers ? L("Customer favorites", "مختارات العملاء") : L("More from the collection", "المزيد من المجموعة"))</p></div>
+                <a href="@shopUrl">@L("View all", "عرض الكل") <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="eloura-boutique-products">
+                @foreach (var product in bestModels) { @await Html.PartialAsync("_ElouraProduct", product) }
+            </div>
+        </section>
+    }
+
+    <section class="eloura-boutique-promo">
+        <div>
+            <p class="eloura-boutique-kicker">@L("The Eloura Edit", "مختارات إلورا")</p>
+            <h2>@L("A little brilliance for every day", "لمسة تألق لكل يوم")</h2>
+            <a class="eloura-boutique-button" href="@jewelryUrl">@L("Shop Jewelry", "تسوقي المجوهرات") <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="eloura-boutique-promo__image" aria-hidden="true"></div>
+    </section>
+
+    <div class="eloura-boutique-split">
+        <section class="eloura-boutique-gift">
+            <img src="@(asset + "accessories.webp")" alt="" loading="lazy" />
+            <div><p class="eloura-boutique-kicker">@L("Gift guide", "دليل الهدايا")</p>
+                <h2>@L("The Perfect Gift", "الهدية المثالية")</h2>
+                <p>@L("Explore thoughtful accessories for every occasion.", "اكتشفي إكسسوارات مميزة لكل مناسبة.")</p>
+                <a href="@giftUrl">@L("Shop gifts", "تسوقي الهدايا") ↗</a></div>
+        </section>
+        <section class="eloura-boutique-review">
+            <p class="eloura-boutique-kicker">@L("Customer reviews", "آراء العملاء")</p>
+            <h2>@L("What Our Clients Say", "ماذا يقول عملاؤنا")</h2>
+            @if (review != null)
+            {
+                <p class="eloura-boutique-review__stars" aria-label="@review.Rating / 5">@(new string('★', Math.Clamp(review.Rating, 0, 5)))</p>
+                <blockquote>@review.ReviewText</blockquote>
+                <p>@review.Title</p>
+            }
+            else
+            {
+                <p>@L("Customer reviews will appear here when available.", "ستظهر آراء العملاء هنا عند توفرها.")</p>
+            }
+        </section>
+    </div>
+
+    <section class="eloura-boutique-why" aria-labelledby="eloura-why-title">
+        <h2 id="eloura-why-title">@L("Why Shop With Us", "لماذا تتسوقين من إلورا؟")</h2>
+        <div class="eloura-boutique-why__items">
+            @foreach (var item in new[] {
+                (Icon: "diamond", Label: L("Gemstone Collections", "مجموعات الأحجار")),
+                (Icon: "gift", Label: L("Thoughtful Gifts", "هدايا مميزة")),
+                (Icon: "cart", Label: L("Easy Checkout", "إتمام شراء سهل")),
+                (Icon: "headset", Label: L("Customer Care", "خدمة العملاء")) })
+            {
+                <div>@await Html.PartialAsync("ElouraIcon", item.Icon)<span>@item.Label</span></div>
+            }
+        </div>
+    </section>
+</div>
+
+<dialog class="eloura-tour-dialog" data-tour-dialog aria-labelledby="eloura-tour-title">
+    <div class="eloura-tour-dialog__top"><h2 id="eloura-tour-title">@L("Eloura Showroom", "معرض إلورا")</h2>
+        <button type="button" data-tour-close aria-label="@L("Close", "إغلاق")">×</button></div>
+    <p class="eloura-tour-dialog__hint">@L("Scroll to explore the showroom", "مرّري لاستكشاف المعرض")</p>
+    <div class="eloura-tour-track" data-tour-track>
+        <div class="eloura-tour-stage">
+            <video data-tour-video muted playsinline preload="metadata"><source src="@Url.Content("~/Themes/Bloom/Content/video/eloura-showroom-beige.mp4")" type="video/mp4" /></video>
+            <p data-tour-caption>@L("Welcome to Eloura", "أهلًا بكم في إلورا")</p>
+        </div>
+    </div>
+    <div hidden data-tour-scenes>
+        <span data-time="0">@L("Welcome to Eloura", "أهلًا بكم في إلورا")</span>
+        <span data-time="1.8">@L("Gemstone Jewelry", "مجوهرات الأحجار")</span>
+        <span data-time="3.8">@L("Beauty Tools", "أدوات الجمال")</span>
+        <span data-time="4.8">@L("Home Decor", "ديكور المنزل")</span>
+        <span data-time="6.6">@L("Accessories", "الإكسسوارات")</span>
+        <span data-time="8.8">@L("The Eloura Collection", "مجموعة إلورا")</span>
+    </div>
+</dialog>

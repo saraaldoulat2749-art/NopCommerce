@@ -1,0 +1,31 @@
+@model MenuModel
+@using Nop.Core
+@inject IWorkContext workContext
+@{
+    var ar = (await workContext.GetWorkingLanguageAsync()).UniqueSeoCode == "ar";
+    string L(string en, string arabic) => ar ? arabic : en;
+    var homeUrl = Url.RouteUrl(NopRouteNames.General.HOMEPAGE);
+    var shopUrl = Url.RouteUrl(NopRouteNames.General.HOMEPAGE, new { elouraCatalog = "all" });
+    var aboutUrl = await NopUrl.RouteTopicUrlAsync("AboutUs");
+    var contactUrl = Url.RouteUrl(NopRouteNames.General.CONTACT_US);
+    var path = Context.Request.Path.Value?.TrimEnd('/') ?? "";
+    var catalog = Context.Request.Query["elouraCatalog"].ToString();
+    bool IsCurrent(string url) => !string.IsNullOrEmpty(url) &&
+        string.Equals(path, url.Split('?')[0].TrimEnd('/'), StringComparison.OrdinalIgnoreCase);
+    var links = new[] {
+        (Label: L("Home", "الرئيسية"), Url: homeUrl, Current: IsCurrent(homeUrl) && string.IsNullOrEmpty(catalog)),
+        (Label: L("Shop", "التسوق"), Url: shopUrl, Current: catalog == "all"),
+        (Label: L("About Us", "من نحن"), Url: aboutUrl, Current: IsCurrent(aboutUrl)),
+        (Label: L("Contact Us", "تواصل معنا"), Url: contactUrl, Current: IsCurrent(contactUrl))
+    };
+}
+<nav class="menu-container" aria-label="@L("Main navigation", "القائمة الرئيسية")">
+    <div class="menu">
+        @foreach (var link in links)
+        {
+            <div class="menu__item">
+                <a class="menu__link @(link.Current ? "is-active" : "")" href="@link.Url" aria-current="@(link.Current ? "page" : null)">@link.Label</a>
+            </div>
+        }
+    </div>
+</nav>

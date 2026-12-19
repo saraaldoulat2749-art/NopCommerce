@@ -1,0 +1,105 @@
+@model FooterModel
+@using Nop.Core
+@using Nop.Core.Domain.Catalog
+@using Nop.Core.Domain.Tax
+@using Nop.Services.Configuration
+@using Nop.Services.Topics
+@using Nop.Services.Catalog
+@using Nop.Services.Security
+@using Nop.Services.Stores
+@using Nop.Services.Localization
+@using Nop.Web.Factories
+@inject IWorkContext workContext
+@inject IStoreContext storeContext
+@inject ITopicService topicService
+@inject ICategoryService categoryService
+@inject IAclService aclService
+@inject IStoreMappingService storeMappingService
+@inject ILocalizationService localizationService
+@inject ICommonModelFactory commonFactory
+@inject ISettingService settingService
+@{
+    var ar = (await workContext.GetWorkingLanguageAsync()).UniqueSeoCode == "ar";
+    string L(string en, string arabic) => ar ? arabic : en;
+    var store = await storeContext.GetCurrentStoreAsync();
+    var hideThemeCredit = await settingService.GetSettingByKeyAsync("ThemeBloomSettings.HideThemeCredit", false, store.Id, true);
+    async Task<string> TopicLink(params string[] names)
+    {
+        foreach (var name in names)
+        {
+            var topic = await topicService.GetTopicBySystemNameAsync(name, store.Id);
+            if (topic?.Published == true)
+                return await NopUrl.RouteTopicUrlAsync(name);
+        }
+        return null;
+    }
+    var quick = new[] {
+        (Label: L("Home", "الرئيسية"), Url: Url.RouteUrl(NopRouteNames.General.HOMEPAGE)),
+        (Label: L("Shop", "التسوق"), Url: Url.RouteUrl(NopRouteNames.General.HOMEPAGE, new { elouraCatalog = "all" })),
+        (Label: L("About Us", "من نحن"), Url: await TopicLink("AboutUs")),
+        (Label: L("Contact", "تواصل معنا"), Url: Url.RouteUrl(NopRouteNames.General.CONTACT_US))
+    };
+    var shopLinks = new List<(string Label, string Url)>();
+    var categoryNames = new List<(Category Category, string Name)>();
+    foreach (var category in await categoryService.GetAllCategoriesAsync(store.Id))
+    {
+        if (await aclService.AuthorizeAsync(category) && await storeMappingService.AuthorizeAsync(category))
+            categoryNames.Add((category, await localizationService.GetLocalizedAsync(category, c => c.Name)));
+    }
+    foreach (var item in categoryNames.Where(c => c.Category.ParentCategoryId == 0))
+        shopLinks.Add((item.Name, await NopUrl.RouteGenericUrlAsync<Category>(item.Category)));
+    var social = await commonFactory.PrepareSocialModelAsync();
+    var socials = new[] { (Name: "instagram", Url: social.InstagramLink), (Name: "facebook", Url: social.FacebookLink), (Name: "tiktok", Url: social.TikTokLink), (Name: "youtube", Url: social.YoutubeLink) };
+}
+<footer class="footer eloura-footer">
+    <div class="eloura-footer__inner">
+        <div class="eloura-footer__grid">
+            <section class="eloura-footer__brand">
+                <div class="eloura-footer__logo">@await Component.InvokeAsync(typeof(LogoViewComponent))</div>
+                <p>@L("Natural gemstones, elegant jewelry, decor, beauty tools, and unique accessories.", "أحجار كريمة طبيعية ومجوهرات أنيقة وديكور وأدوات جمال وإكسسوارات فريدة.")</p>
+                <div class="eloura-footer__social">
+                    @foreach (var socialLink in socials.Where(s => !string.IsNullOrWhiteSpace(s.Url)))
+                    {
+                        <a href="@socialLink.Url" target="_blank" rel="noopener noreferrer" aria-label="@socialLink.Name">@await Html.PartialAsync("ElouraIcon", socialLink.Name)</a>
+                    }
+                </div>
+            </section>
+            <section><h2>@L("Quick Links", "روابط سريعة")</h2><ul>
+                @foreach (var link in quick.Where(l => !string.IsNullOrEmpty(l.Url))) { <li><a href="@link.Url">@link.Label</a></li> }
+            </ul></section>
+            <section><h2>@L("Shop Categories", "أقسام المتجر")</h2><ul>
+                @foreach (var link in shopLinks.Where(l => !string.IsNullOrEmpty(l.Url))) { <li><a href="@link.Url">@link.Label</a></li> }
+            </ul></section>
+            <section><h2>@L("Get in Touch", "تواصل معنا")</h2><ul>
+                <li><a href="@Url.RouteUrl(NopRouteNames.General.CONTACT_US)">@L("Contact Us", "اتصل بنا")</a></li>
+            </ul></section>
+        </div>
+        <div class="eloura-footer__art" aria-hidden="true">
+            <svg class="eloura-footer__crystal" viewBox="0 0 180 160" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                <path d="M91 150 88 47 111 7 134 40 119 132 91 150Z M88 47l23 12 23-19 M111 7l0 52-20 91 M111 59l8 73" />
+                <path d="M91 150 51 111 38 62 65 79 91 150Z M38 62l24 31 3-14 M62 93l-11 18 40 39" />
+                <path d="M94 150 122 98 161 75 149 116 94 150Z M122 98l13 12 26-35 M135 110l14 6 M135 110l-41 40" />
+                <path d="M91 150 42 141 17 117 52 120 91 150Z M17 117l34 15 1-12 M51 132l40 18 M42 141l9-9" />
+            </svg>
+        </div>
+        <div class="eloura-footer__bottom">
+            <span>@T("Content.CopyrightNotice", DateTime.Now.Year, Model.StoreName)</span>
+            @if (Model.DisplayTaxShippingInfoFooter)
+            {
+                var inclTax = await workContext.GetTaxDisplayTypeAsync() == TaxDisplayType.IncludingTax;
+                <span>@T(inclTax ? "Footer.TaxShipping.InclTax" : "Footer.TaxShipping.ExclTax", await NopUrl.RouteTopicUrlAsync("ShippingInfo"))</span>
+            }
+            @if (!Model.HidePoweredByNopCommerce)
+            {
+                <span>Powered by <a href="https://www.nopcommerce.com/" rel="nofollow">nopCommerce</a></span>
+            }
+            @if (!hideThemeCredit)
+            {
+                <span>@L("Designed by", "تصميم") <a href="https://www.foxnetsoft.com/" rel="nofollow noopener">FoxNetSoft</a></span>
+            }
+            @await Component.InvokeAsync(typeof(StoreThemeSelectorViewComponent))
+        </div>
+    </div>
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.Footer, additionalData = Model })
+</footer>
+
