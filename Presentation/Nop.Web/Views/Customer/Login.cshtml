@@ -1,0 +1,325 @@
+@model LoginModel
+@using System.Globalization
+
+@{
+    Layout = "_ColumnsOne";
+
+    NopHtml.AddTitleParts(T("PageTitle.Login").Text);
+    NopHtml.AppendPageCssClassParts("html-login-page");
+
+    var isArabic = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    var isPostBack = string.Equals(Context.Request.Method, "POST", StringComparison.OrdinalIgnoreCase);
+    var openLabel = isArabic ? "افتحي صندوق إلورا لتسجيل الدخول" : "Open the Eloura jewelry box to sign in";
+    var openHint = isArabic ? "اضغطي لفتح صندوق إلورا" : "Click to open your Eloura box";
+}
+
+<div class="page login-page eloura-box-login@(isPostBack ? " is-open" : string.Empty)" data-postback="@(isPostBack ? "true" : "false")">
+    <div class="page-body">
+        <section class="eloura-login-stage" data-motion-base="@Url.Content("~/Themes/Bloom/Content/images/eloura/login-motion/")" aria-label="@(isArabic ? "تسجيل الدخول إلى إلورا" : "Sign in to Eloura")">
+            <div class="box-zone">
+                <img class="box-rest" src="@Url.Content("~/Themes/Bloom/Content/images/eloura/login-motion/rest.webp")?v=3" alt="" />
+                <canvas class="box-motion" width="720" height="720" aria-hidden="true"></canvas>
+                <button class="box-hit" type="button" data-open-login aria-controls="eloura-login-panel"
+                        aria-expanded="@(isPostBack ? "true" : "false")" aria-label="@openLabel">
+                    <span class="open-hint">@openHint</span>
+                </button>
+            </div>
+
+            <canvas class="box-rim" width="720" height="720" aria-hidden="true"></canvas>
+
+            <div class="panel-wrap">
+                <section class="panel" id="eloura-login-panel" aria-labelledby="eloura-login-heading">
+                    <p class="form-kicker">ELOURA / YOUR ACCOUNT</p>
+                    <h1 id="eloura-login-heading" tabindex="-1">@T("Account.Login.ReturningCustomer")</h1>
+
+                    <div class="returning-wrapper fieldset">
+                        <form asp-route="@NopRouteNames.General.LOGIN" asp-route-returnurl="@Context.Request.Query["ReturnUrl"]" method="post" autocomplete="on">
+                            <div asp-validation-summary="ModelOnly" class="form-error">@T("Account.Login.Unsuccessful")</div>
+
+                            <div class="form-fields">
+                                <div class="field" data-mode="email" style="display: none;">
+                                    @if (Model.UsernamesEnabled)
+                                    {
+                                        <label asp-for="Username" asp-postfix=":"></label>
+                                        <input asp-for="Username" class="username" autocomplete="username" />
+                                        <span asp-validation-for="Username" class="hint"></span>
+                                    }
+                                    else
+                                    {
+                                        <label asp-for="Email" asp-postfix=":"></label>
+                                        <input asp-for="Email" class="email" autocomplete="username" />
+                                        <span asp-validation-for="Email" class="hint"></span>
+                                    }
+                                </div>
+
+                                @if (Model.LoginByPhone)
+                                {
+                                    <div class="field" data-mode="phone" style="display: none;">
+                                        <label asp-for="Phone" asp-postfix=":"></label>
+                                        <input asp-for="Phone" class="phone" placeholder="@T("PhoneVerification.Placeholder")" autocomplete="tel" />
+                                        <span asp-validation-for="Phone" class="hint"></span>
+                                    </div>
+                                }
+
+                                <div class="field" data-mode="email" style="display: none;">
+                                    <label asp-for="Password" asp-postfix=":"></label>
+                                    <div class="pw login-password">
+                                        <input asp-for="Password" class="password" autocomplete="current-password" />
+                                        <span class="password-eye" role="button" tabindex="0" aria-label="@(isArabic ? "إظهار كلمة المرور" : "Show password")"></span>
+                                    </div>
+                                    <span asp-validation-for="Password" class="hint"></span>
+                                </div>
+
+                                <div class="row" data-mode="email" style="display: none;">
+                                    <label class="check" for="@Html.IdFor(m => m.RememberMe)">
+                                        <input asp-for="RememberMe" />
+                                        <span class="tick" aria-hidden="true">
+                                            <svg viewBox="0 0 16 16" focusable="false"><path d="m3 8 3.2 3.2L13 4.8" /></svg>
+                                        </span>
+                                        <span>@T("Account.Login.Fields.RememberMe")</span>
+                                    </label>
+                                    <a class="link forgot-password" asp-route="@NopRouteNames.Standard.PASSWORD_RECOVERY">@T("Account.Login.ForgotPassword")</a>
+                                </div>
+
+                                @if (Model.DisplayCaptcha)
+                                {
+                                    <nop-captcha />
+                                }
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="submit" class="button-1 login-button cta">@T("Account.Login.LoginButton")</button>
+                                @if (Model.RegistrationType != Nop.Core.Domain.Customers.UserRegistrationType.Disabled)
+                                {
+                                    <a class="register-cta" data-register-form asp-route="@NopRouteNames.Standard.REGISTER" asp-route-returnurl="@Context.Request.Query["ReturnUrl"]">@T("Account.Register")</a>
+                                }
+                                <div class="mode-switcher" data-mode-root>
+                                    <button type="button" data-set-mode="email" style="display: none;" class="mode-button" id="emailModeBtn">@T("Account.Login.EmailMode")</button>
+                                    @if (Model.LoginByPhone)
+                                    {
+                                        <button type="button" data-set-mode="phone" style="display: none;" class="mode-button" id="phoneModeBtn">@T("Account.Login.PhoneMode")</button>
+                                    }
+                                    <input asp-for="LoginByPhone" id="LoginByPhone" class="mode-checkbox" style="display: none;" />
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+            </div>
+        </section>
+    </div>
+</div>
+
+<script asp-location="Footer">
+    $(function() {
+        const login = $(".eloura-box-login").first();
+        const boxButton = login.find("[data-open-login]");
+        const panel = login.find(".panel").get(0);
+        const loginMarkup = panel.innerHTML;
+        const stage = login.find(".eloura-login-stage").get(0);
+        const motion = login.find(".box-motion").get(0);
+        const rim = login.find(".box-rim").get(0);
+        const motionContext = motion.getContext("2d");
+        const rimContext = rim.getContext("2d");
+        let sheetPromise;
+
+        function loadSheets() {
+            if (!sheetPromise) {
+                sheetPromise = Promise.all([0, 1, 2].map(index => new Promise((resolve, reject) => {
+                    const image = new Image();
+                    image.onload = () => resolve(image);
+                    image.onerror = reject;
+                    image.src = `${stage.dataset.motionBase}sheet-${index}.webp?v=3`;
+                }))).catch(() => null);
+            }
+            return sheetPromise;
+        }
+
+        function drawFrame(context, sheets, frame) {
+            const tile = 720;
+            const index = frame % 16;
+            context.clearRect(0, 0, tile, tile);
+            context.drawImage(sheets[Math.floor(frame / 16)], (index % 4) * tile,
+                Math.floor(index / 4) * tile, tile, tile, 0, 0, tile, tile);
+        }
+
+        if (login.attr("data-postback") !== "true" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            if (window.requestIdleCallback)
+                window.requestIdleCallback(loadSheets, { timeout: 1200 });
+            else
+                window.setTimeout(loadSheets, 250);
+        }
+
+        function focusFirstField() {
+            if (window.matchMedia("(pointer: coarse)").matches) {
+                panel.querySelector("h1")?.focus({ preventScroll: true });
+                return;
+            }
+            const mode = login.find("#LoginByPhone").prop("checked") ? "phone" : "email";
+            login.find(`[data-mode="${mode}"]`).find("input").get(0)?.focus({ preventScroll: true });
+        }
+
+        function applyMode() {
+            const phoneMode = login.find("#LoginByPhone");
+            const isPhone = phoneMode.prop("checked");
+            const mode = isPhone ? "phone" : "email";
+            login.find("[data-mode]").hide();
+            login.find(`[data-mode="${mode}"]`).show();
+            login.find("#emailModeBtn").toggle(isPhone);
+            login.find("#phoneModeBtn").toggle(!isPhone);
+        }
+
+        function showLoginForm() {
+            panel.innerHTML = loginMarkup;
+            panel.setAttribute("aria-busy", "false");
+            applyMode();
+        }
+
+        async function showRegisterForm(link) {
+            panel.setAttribute("aria-busy", "true");
+            panel.classList.add("is-loading-register");
+
+            try {
+                const response = await fetch(link.href, {
+                    credentials: "same-origin",
+                    headers: { "X-Requested-With": "XMLHttpRequest" }
+                });
+                if (!response.ok)
+                    throw new Error("Could not load registration form");
+
+                const page = new DOMParser().parseFromString(await response.text(), "text/html");
+                const sourceForm = page.querySelector(".registration-page form");
+                if (!sourceForm)
+                    throw new Error("Registration form was not found");
+
+                const header = document.createElement("div");
+                header.className = "inline-register-header";
+
+                const backButton = document.createElement("button");
+                backButton.type = "button";
+                backButton.className = "register-back";
+                backButton.setAttribute("data-back-login", "");
+                backButton.textContent = "@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(isArabic ? "العودة لتسجيل الدخول" : "Back to sign in"))";
+
+                const kicker = document.createElement("p");
+                kicker.className = "form-kicker";
+                kicker.textContent = "ELOURA / YOUR ACCOUNT";
+
+                const heading = document.createElement("h1");
+                heading.id = "eloura-login-heading";
+                heading.textContent = page.querySelector(".registration-page .page-title h1")?.textContent.trim() || "Register";
+
+                const formWrap = document.createElement("div");
+                formWrap.className = "inline-register-form";
+                formWrap.appendChild(document.importNode(sourceForm, true));
+
+                header.append(backButton, kicker, heading);
+                panel.replaceChildren(header, formWrap);
+                panel.setAttribute("aria-busy", "false");
+                panel.classList.remove("is-loading-register");
+
+                if (window.jQuery?.validator?.unobtrusive)
+                    window.jQuery.validator.unobtrusive.parse(formWrap);
+
+                formWrap.querySelector("input:not([type=hidden]), select")?.focus();
+            } catch (error) {
+                panel.setAttribute("aria-busy", "false");
+                panel.classList.remove("is-loading-register");
+                const message = document.createElement("p");
+                message.className = "inline-register-error";
+                message.setAttribute("role", "alert");
+                message.textContent = "@(isArabic ? "تعذر تحميل نموذج التسجيل. حاولي مرة أخرى." : "The registration form could not be loaded. Please try again.")";
+                panel.appendChild(message);
+            }
+        }
+
+        async function openBox() {
+            if (login.hasClass("is-open") || login.hasClass("is-opening") || boxButton.attr("aria-busy") === "true")
+                return;
+
+            boxButton.attr("aria-expanded", "true");
+            function showForm() {
+                login.removeClass("is-opening is-revealing").addClass("is-open");
+                boxButton.attr("aria-busy", "false");
+                focusFirstField();
+            }
+
+            if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !motionContext || !rimContext) {
+                showForm();
+                return;
+            }
+
+            boxButton.attr("aria-busy", "true");
+            const sheets = await loadSheets();
+            if (!sheets) {
+                showForm();
+                return;
+            }
+
+            drawFrame(motionContext, sheets, 0);
+            drawFrame(rimContext, sheets, 40);
+            login.addClass("is-opening");
+            const box = login.find(".box-zone").get(0);
+            const stageBounds = stage.getBoundingClientRect();
+            const form = login.find(".panel-wrap").get(0).getBoundingClientRect();
+            panel.style.setProperty("--reveal-offset-x", `${stageBounds.left + stageBounds.width / 2 - (form.left + form.width / 2)}px`);
+            panel.style.setProperty("--reveal-offset-y", `${stageBounds.top + stageBounds.height / 2 + box.offsetWidth * .095 - (form.top + form.height / 2)}px`);
+
+            let started;
+            function animate(now) {
+                if (started === undefined)
+                    started = now;
+                const progress = Math.min((now - started) / 1250, 1);
+                drawFrame(motionContext, sheets, Math.round(progress * 40));
+                if (progress >= .80)
+                    login.addClass("is-revealing");
+                if (progress < 1)
+                    window.requestAnimationFrame(animate);
+            }
+            function onRevealEnd(event) {
+                if (event.target === panel && event.animationName === "eloura-login-form-out") {
+                    window.clearTimeout(fallback);
+                    panel.removeEventListener("animationend", onRevealEnd);
+                    showForm();
+                }
+            }
+            panel.addEventListener("animationend", onRevealEnd);
+            const fallback = window.setTimeout(() => {
+                panel.removeEventListener("animationend", onRevealEnd);
+                showForm();
+            }, 3200);
+            window.requestAnimationFrame(animate);
+        }
+
+        boxButton.on("click", openBox);
+        login.on("click", "[data-set-mode]", function() {
+            login.find("#LoginByPhone").prop("checked", $(this).data("set-mode") === "phone");
+            applyMode();
+            if (login.hasClass("is-open"))
+                focusFirstField();
+        });
+
+        login.on("click", "[data-register-form]", function(event) {
+            event.preventDefault();
+            showRegisterForm(this);
+        });
+        login.on("click", "[data-back-login]", showLoginForm);
+
+        login.on("click keydown", ".password-eye", function(event) {
+            if (event.type === "keydown" && event.key !== "Enter" && event.key !== " ")
+                return;
+            if (event.type === "keydown")
+                event.preventDefault();
+
+            const password = login.find("#@Html.IdFor(m => m.Password)");
+            const reveal = password.attr("type") === "password";
+            password.attr("type", reveal ? "text" : "password");
+            $(this).toggleClass("password-eye-open", reveal)
+                .attr("aria-label", reveal ? "@(isArabic ? "إخفاء كلمة المرور" : "Hide password")" : "@(isArabic ? "إظهار كلمة المرور" : "Show password")");
+        });
+
+        applyMode();
+        if (login.attr("data-postback") === "true")
+            window.setTimeout(focusFirstField, 50);
+    });
+</script>
